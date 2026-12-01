@@ -1473,3 +1473,58 @@ export async function removeAllCoverColors() {
     await writeData();
     appState.progressPercent = 100;
 }
+
+export async function cacheTrackDurations() {
+        if (appState.libraryPath === null) {
+        return;
+    }
+
+    console.log("Retrieving track durations using best quality file...");
+    
+    appState.progressPercent = 0;
+    appState.progressComment = "Retrieving track durations...";
+    const promises: Promise<unknown>[] = [];
+    let total = config.library.length;
+    let processed = 0;
+
+    const progressed = () => {
+        processed++;
+        appState.progressPercent = processed / total * 100;
+    }
+
+    for (let i = 0; i < total; i++) {
+        const entry = config.library[i];
+
+        const path = await getEntryAudioPathWithBestExtension(entry);
+        if (!await exists(path)) {
+            continue;
+        }
+
+        promises.push(new Promise((resolve, reject) => {
+            try {
+
+                const audio = document.createElement("audio");
+                audio.src = convertFileSrc(path);
+                audio.addEventListener("loadedmetadata", () => {
+                    if (entry.metadata === undefined) {
+                        progressed();
+                        reject("track metadata has not been loaded first: " + entry.path);
+                    } else {
+                        entry.metadata.duration = audio.duration;
+                        progressed();
+                        resolve(true);
+                    }
+                });
+                audio.load()
+            } catch (e) {
+                progressed();
+                reject(e);
+            }
+        }));
+    }
+
+    await Promise.allSettled(promises);
+
+    await writeData();
+    appState.progressPercent = 100;
+}
