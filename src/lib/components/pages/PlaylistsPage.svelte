@@ -31,6 +31,7 @@
                 colorHex: "#000000",
                 lucideIcon: getRandomIcon(),
                 filters: [],
+                PinAsFilterTemplate: false,
             };
             dialogMode = "add";
             dialog.showModal();
@@ -87,19 +88,27 @@
             Name:
             <input id="playlist-dialog-text" type="text" value={editedPlaylist.name ?? ""} />
         </label>
-            <label class="modal-field">
+
+        <label class="modal-field">
             Color:
             <input id="playlist-dialog-color" type="color" value={editedPlaylist.colorHex ?? "#000000"} />
         </label>
+        
         <label class="modal-field">
             Icon:
             <input id="playlist-dialog-icon" type="text" value={editedPlaylist.lucideIcon ?? getRandomIcon()} list="playlist-dialog-icons-list" />
         </label>
+        
         <datalist id="playlist-dialog-icons-list">
             {#each ICON_NAMES_KEBAB as iconName}
                 <option value={iconName}></option>
             {/each}
         </datalist>
+        
+        <label class="modal-field">
+            Use as filter template:
+            <input id="playlist-dialog-use-as-template" type="checkbox" checked={editedPlaylist.PinAsFilterTemplate} />
+        </label>
 
         <Filters selectId="filters-select" mutableFiltersList={editedPlaylist.filters} editedPlaylist={editedPlaylist.name} />
     {/if}
@@ -114,6 +123,7 @@
             const nameInput = document.getElementById("playlist-dialog-text") as HTMLInputElement;
             const colorInput = document.getElementById("playlist-dialog-color") as HTMLInputElement
             const iconInput = document.getElementById("playlist-dialog-icon") as HTMLInputElement;
+            const useAsTemplateInput = document.getElementById("playlist-dialog-use-as-template") as HTMLInputElement;
 
             if (oldName !== undefined) {
                 const newPlaylist: PlaylistEntry = {
@@ -121,6 +131,7 @@
                     colorHex: colorInput.value,
                     lucideIcon: iconInput.value,
                     filters: editedPlaylist?.filters ?? [],
+                    PinAsFilterTemplate: useAsTemplateInput.checked,
                 };
                 if (dialogMode === "add") {
                     addPlaylist(newPlaylist);

@@ -16,6 +16,7 @@
     import Button from "$lib/components/atoms/Button.svelte";
     import Filters from "../Filters.svelte";
     import { hourMinutesLetters } from "$lib/string";
+    import FilterTemplates from "../FilterTemplates.svelte";
 
     interface Props {
         tracks: LibraryEntry[];
@@ -67,6 +68,7 @@
 </script>
 
 <Modal bind:dialog={filterDialog} title="Filter Track List" stickyButtons>
+    <FilterTemplates onPickedFilter={(f) => filters = f} />
     <Filters selectId="track-list-select" mutableFiltersList={filters} />
 
     {#snippet buttons()}

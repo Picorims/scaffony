@@ -135,6 +135,11 @@ input[type="range"].monochrome::after {
     background-color: white;
     box-shadow: 0 0 8px #ffffff55, 0 0 16px #ffffff33;
 }
+input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+}
+
 
 select {
     min-width: 10em;

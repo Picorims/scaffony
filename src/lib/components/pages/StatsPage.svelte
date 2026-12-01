@@ -27,6 +27,7 @@
     import Button from "../atoms/Button.svelte";
     import Filters from "../molecules/Filters.svelte";
     import FilterPreview from "../atoms/FilterPreview.svelte";
+    import FilterTemplates from "../molecules/FilterTemplates.svelte";
 
     const DEFAULT_FONT_SIZE = 16;
 
@@ -349,7 +350,9 @@
 </script>
 
 <Modal bind:dialog={filterDialog} title="Filter" stickyButtons>
+    <FilterTemplates onPickedFilter={(f) => filter = f} />
     <Filters selectId="stats-filter" mutableFiltersList={filter} />
+    
     {#snippet buttons()}
         <Button variant="primary" text="OK" onclick={applyFilter} />
         <Button variant="secondary" text="Clear" onclick={() => filter = []} />

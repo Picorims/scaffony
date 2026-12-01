@@ -117,6 +117,7 @@ export interface PlaylistEntry {
     colorHex: string;
     lucideIcon: string;
     filters: Filter[];
+    PinAsFilterTemplate: boolean;
 }
 
 export interface FilterIncludesCategory {
@@ -220,6 +221,7 @@ const DEFAULT_CONFIG: IConfig = {
                     category: "rate",
                 },
             ],
+            PinAsFilterTemplate: false,
         },
         {
             name: "Good stuff",
@@ -235,6 +237,7 @@ const DEFAULT_CONFIG: IConfig = {
                     tag: "rate:4",
                 },
             ],
+            PinAsFilterTemplate: false,
         },
         {
             name: "No mood tag",
@@ -246,6 +249,7 @@ const DEFAULT_CONFIG: IConfig = {
                     category: "mood",
                 },
             ],
+            PinAsFilterTemplate: false,
         },
         {
             name: "No genre tag",
@@ -257,6 +261,7 @@ const DEFAULT_CONFIG: IConfig = {
                     category: "genre",
                 },
             ],
+            PinAsFilterTemplate: false,
         },
         {
             name: "No energy tag",
@@ -268,6 +273,7 @@ const DEFAULT_CONFIG: IConfig = {
                     category: "energy",
                 },
             ],
+            PinAsFilterTemplate: false,
         }
     ],
     categories: {
@@ -797,6 +803,11 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
     for (const category of Object.keys(data.categories)) {
         if (data.categories[category].icon === undefined) {
             data.categories[category].icon = getRandomIcon();
+        }
+    }
+    for (const playlist of data.playlists) {
+        if (playlist.PinAsFilterTemplate === undefined) {
+            playlist.PinAsFilterTemplate = false;
         }
     }
     return data;

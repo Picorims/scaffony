@@ -19,6 +19,7 @@
     import Button from "../atoms/Button.svelte";
     import FilterPreview from "../atoms/FilterPreview.svelte";
     import TagOptions from "../atoms/TagOptions.svelte";
+    import FilterTemplates from "../molecules/FilterTemplates.svelte";
 
     let filtersDialog = $state(document.createElement("dialog"));
     let filter: Filter[] = $state([]);
@@ -119,6 +120,7 @@
 </div>
 
 <Modal bind:dialog={filtersDialog} title="Classification Filter" stickyButtons>
+    <FilterTemplates onPickedFilter={(f) => filter = f} />
     <Filters selectId="classify-filter-select" mutableFiltersList={filter} />
 
     {#snippet buttons()}
