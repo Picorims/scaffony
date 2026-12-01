@@ -260,7 +260,7 @@
             return;
         }
         const meta = await getMetadata(track);
-        console.log("got", meta);
+        // console.log("got", meta);
         return meta;
     }
 
