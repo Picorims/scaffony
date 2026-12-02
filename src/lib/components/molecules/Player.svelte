@@ -138,9 +138,13 @@
                         audioElement.currentTime = activeTrack.audio.start;
                     }
                     if (!paused) {
-                        await audioElement.play();
-                        audioElement.playbackRate = playbackSpeed;
-                        tryCachingDuration();
+                        await tryPlayAgain();
+                        if (!audioElement) {
+                            console.warn("Lost reference to audio element, cannot apply playback speed.");
+                        } else {
+                            audioElement.playbackRate = playbackSpeed;
+                        }
+                        tryCachingDuration();                        
                     }
                 } catch (error) {
                     const errorStr =
@@ -154,6 +158,18 @@
             paused = true;
         }
     });
+
+    async function tryPlayAgain(d = 0) {
+        try {
+            await audioElement?.play()
+        } catch (e) {
+            console.log(e, d);
+            if (d > 1000) {
+                console.error("depth exceeded for tryPlayAgain", d);
+            }
+            await tryPlayAgain(d + 1);
+        }
+    }
 
     $effect(() => {
         let interval: number;
