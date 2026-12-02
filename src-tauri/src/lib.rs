@@ -62,7 +62,7 @@ fn get_audio_metadata(path: String) -> Result<serde_json::Value, serde_json::Val
     let disc_number = tag.disc_number();
     let genre = tag.genre();
     let comment = tag.comment();
-    let duration = tag.duration();
+    let _duration = tag.duration();
 
     let title_json = match title {
         Some(t) if !t.is_empty() => json!(t),
