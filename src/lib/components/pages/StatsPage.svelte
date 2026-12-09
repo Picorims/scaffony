@@ -15,6 +15,7 @@
         getTag,
         getTagCategories,
         getTagCategory,
+        getTagTotalMissingCount,
         type Filter,
     } from "$lib/user_data.svelte";
 
@@ -47,6 +48,7 @@
     let tracksSorted = $derived([...tracks].sort((a, b) => Object.keys(a.tags).length - Object.keys(b.tags).length))
     let tagsCount = $derived(getConfig().tags.length);
     let totalMissingCount = $derived(tracks.reduce<number>((acc, v) => acc + (tagsCount - Object.keys(v.tags).length), 0));
+    let tagsSortedByMissing = $derived([...getConfig().tags].sort((a, b) => getTagTotalMissingCount(b.name, tracks) - getTagTotalMissingCount(a.name, tracks)));
 
     onMount(() => {
         Chart.register(ChartDataLabels);
@@ -459,6 +461,21 @@
         <span class="completion-count total-count">{totalMissingCount} left</span>
         <span class="completion-count">({(tagsCount * tracksSorted.length) - totalMissingCount} / {tagsCount * tracksSorted.length})</span>
     </div>
+    <div class="total-completion">
+        <span class="completion-title total-title"><strong>Split</strong></span>
+        <div class="missing-tags-split">
+            {#each tagsSortedByMissing as tag}
+                {@const missingCount = getTagTotalMissingCount(tag.name, tracks)}
+                {@const anchor = tag.name.replaceAll("_","-").replace(":","-")}
+                <div class="tag-split" style={`anchor-name: --${anchor}`} style:--color={tag.colorHex} style:--width={missingCount / totalMissingCount * 150 + "%"}>
+                    <span>{missingCount}</span>
+                </div>
+                <span class="anchored" style={`position-anchor: --${anchor}`} style:--color={tag.colorHex}>
+                    {`${tag.name.replace(":", " / ")} - ${missingCount}`}
+                </span>
+            {/each}
+        </div>
+    </div>
     <div class="tracks-completion">
         
         {#each tracksSorted as track (track.uuid)}
@@ -546,6 +563,58 @@
             font-weight: bold;
         }
     }
+
+    div.missing-tags-split {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+
+        & .tag-split {
+            position: relative;
+            width: var(--width);
+            background-color: var(--color);
+            anchor-name: --tooltip-anchor;
+            cursor: pointer;
+            container: tag-split / inline-size;
+            border-radius: 4px;
+            
+            & span {
+                display: inline-block;
+                font-size: 0.9rem;
+                color: contrast-color(var(--color));
+                width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                text-align: center;
+                font-weight: bold;
+            }
+            &:hover + .anchored {
+                visibility: initial;
+            }
+        }
+        & .anchored {
+            visibility: hidden;
+            display: block;
+            position: absolute;
+            width: max-content;
+            font-size: 1rem;
+            background-color: var(--background-darker-1);
+            position-area: top;
+            margin: 0.5rem;
+            padding: 0.25em 0.5em;
+            border-bottom: 4px solid var(--color);
+            border-radius: 4px;
+            /* position-try-fallbacks: flip-block flip-inline; */
+        }
+    }
+
+    @container tag-split (width < 24px) {
+        .tag-split span {
+            opacity: 0;
+        }
+    }
+
 
     div.tracks-completion {
         width: 100%;
