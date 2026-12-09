@@ -39,6 +39,7 @@
     let tagHistogramCanvases: HTMLCanvasElement[] = $state(
         getTagCategories().map((_v) => document.createElement("canvas")),
     );
+    let missingTagsHistogramCanvas = $state(document.createElement("canvas"));
     let filterDialog = $state(document.createElement("dialog"));
     let sourceTracks = $state(getConfig().library);
     let filter: Filter[] = $state([]);
@@ -80,7 +81,7 @@
         charts = [];
     }
 
-    function createCharts() {
+    async function createCharts() {
         let indexAxis: "x" | "y" = "x";
         if (window.innerWidth < 640) {
             indexAxis = "y";
@@ -339,6 +340,38 @@
                     },
                 ),
             );
+
+            const missingTagHistogram: Record<number, number> = {}
+            for (i = 0; i <= tagsCount; i++) {
+                missingTagHistogram[i] = 0;
+            }
+            for (const e of tracks) {
+                const missingCount = tagsCount - Object.keys(e.tags).length;
+                missingTagHistogram[missingCount]++;
+            }
+
+            charts.push(
+                new Chart(
+                    // "TS needs as any": https://www.chartjs.org/docs/latest/getting-started/using-from-node-js.html
+                    missingTagsHistogramCanvas as any,
+                    {
+                        type: "bar",
+                        data: {
+                            labels: Object.keys(missingTagHistogram).reverse(),
+                            datasets: [
+                                {
+                                    label: "Number of tracks",
+                                    data: Object.values(missingTagHistogram).reverse(),
+                                },
+                            ],
+                        },
+                        options: {
+                            indexAxis,
+                        }
+                    },
+                ),
+            );
+
         }
     }
 
@@ -411,7 +444,14 @@
         </div>
     </details>
 
-    <h2>Missing tags per track</h2>
+    <h2>Missing tags</h2>
+
+    <h3>Missing tags histogram</h3>
+    <div class="chart-container">
+        <canvas bind:this={missingTagsHistogramCanvas} id="missing-tags-histogram"></canvas>
+    </div>
+
+    <h3>Missing tags per track</h3>
     
     <div class="total-completion">
         <span class="completion-title total-title"><strong>Total</strong></span>
