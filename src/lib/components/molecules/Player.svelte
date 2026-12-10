@@ -408,12 +408,12 @@
                     </span>
                     <span class="metadata"><strong>{artist}</strong></span>
                     {#if album}
-                        <span class="metadata meta-flex">
+                        <span class="metadata meta-flex secondary">
                             <span>from album: </span>
                             <ScrollingSpan text={album} cssClass="shrinkable" />
                         </span>
                     {/if}
-                    <span class="metadata meta-flex">
+                    <span class="metadata meta-flex secondary">
                         <span>{year}{genre}</span>
                         <ScrollingSpan text={comment} cssClass="shrinkable" />
                     </span>
@@ -433,60 +433,66 @@
 
             <div class="gap"></div>
 
-            <IconButton onClick={playPreviousTrack}>
-                <StepBack />
-            </IconButton>
-            <IconButton onClick={seekToStart}>
-                <SkipBack />
-            </IconButton>
-            <div class="emphasis-player-buttons">
-                <IconButton filled onClick={togglePause}>
-                    {#if paused}
-                        <Play />
-                    {:else}
-                        <Pause />
-                    {/if}
+            <div class="flex-pack">
+                <IconButton onClick={playPreviousTrack}>
+                    <StepBack />
                 </IconButton>
-                <IconButton filled onClick={stopAudio}>
-                    <Square />
+                <IconButton onClick={seekToStart}>
+                    <SkipBack />
+                </IconButton>
+                <div class="emphasis-player-buttons">
+                    <IconButton filled onClick={togglePause}>
+                        {#if paused}
+                            <Play />
+                        {:else}
+                            <Pause />
+                        {/if}
+                    </IconButton>
+                    <IconButton filled onClick={stopAudio}>
+                        <Square />
+                    </IconButton>
+                </div>
+                <IconButton onClick={seekToEnd}>
+                    <SkipForward />
+                </IconButton>
+                <IconButton onClick={playNextTrack}>
+                    <StepForward />
                 </IconButton>
             </div>
-            <IconButton onClick={seekToEnd}>
-                <SkipForward />
-            </IconButton>
-            <IconButton onClick={playNextTrack}>
-                <StepForward />
-            </IconButton>
 
             <div class="gap"></div>
             
             {#if activeTrack !== null}
-                <div class="volume-button">
-                    <IconButton onClick={() => volumeVisible = !volumeVisible}>
-                        <Icon>
-                            <!-- https://studio.lucide.dev/edit?value=1.LIRgDAdAnAzAHAAgEwggNiiAgjCBWBXAsBMENBEOfUA6vAQxEtNLAFpiA3EBpZViHAIALAFsQeCEiSJyEOHhjtoSZRHgwJUmXKgQQIqCqhqNcLfJEB2SiI1g05pKstPF-JJGvX1m1eIg%2BoZyOkj6miZqEvpKyKgY1irwSFHiXhA%2BMJTuSgHJFmIZWZTBRgHmMMAU9EwsJEIg2STWECIIre0kZCpqlApwaADaQwBEAMYAlgBO4wA2AKajADQA3hMAHqMAXFTLEwCeO1QQYGT70zswAL4AurdAA&name=ear-cog&source=more -->
-                            <path d="M10.938 21.691A3.5 3.5 0 016 18.5" />
-                            <path d="M15 8.5a1 1 0 00-5 0v1a2 2 0 110 4" />
-                            <path d="m15.228 16.853-.923-.383" />
-                            <path d="m15.228 19.149-.923.383" />
-                            <path d="m16.47 14.306.382.923" />
-                            <path d="m16.852 20.773-.383.924" />
-                            <path d="m19.148 15.229.383-.923" />
-                            <path d="m19.53 21.697-.382-.924" />
-                            <path d="m20.773 16.853.924-.383" />
-                            <path d="m20.773 19.149.924.383" />
-                            <path d="M6 8.5a1 1 0 1113 0 7.4 7.4 0 01-.23 1.886" />
-                            <circle cx="18" cy="18.001" r="3" />
-                        </Icon>
+                <div class="flex-pack">
+                    <div class="volume-button">
+                        <IconButton onClick={() => volumeVisible = !volumeVisible}>
+                            <Icon>
+                                <!-- https://studio.lucide.dev/edit?value=1.LIRgDAdAnAzAHAAgEwggNiiAgjCBWBXAsBMENBEOfUA6vAQxEtNLAFpiA3EBpZViHAIALAFsQeCEiSJyEOHhjtoSZRHgwJUmXKgQQIqCqhqNcLfJEB2SiI1g05pKstPF-JJGvX1m1eIg%2BoZyOkj6miZqEvpKyKgY1irwSFHiXhA%2BMJTuSgHJFmIZWZTBRgHmMMAU9EwsJEIg2STWECIIre0kZCpqlApwaADaQwBEAMYAlgBO4wA2AKajADQA3hMAHqMAXFTLEwCeO1QQYGT70zswAL4AurdAA&name=ear-cog&source=more -->
+                                <path d="M10.938 21.691A3.5 3.5 0 016 18.5" />
+                                <path d="M15 8.5a1 1 0 00-5 0v1a2 2 0 110 4" />
+                                <path d="m15.228 16.853-.923-.383" />
+                                <path d="m15.228 19.149-.923.383" />
+                                <path d="m16.47 14.306.382.923" />
+                                <path d="m16.852 20.773-.383.924" />
+                                <path d="m19.148 15.229.383-.923" />
+                                <path d="m19.53 21.697-.382-.924" />
+                                <path d="m20.773 16.853.924-.383" />
+                                <path d="m20.773 19.149.924.383" />
+                                <path d="M6 8.5a1 1 0 1113 0 7.4 7.4 0 01-.23 1.886" />
+                                <circle cx="18" cy="18.001" r="3" />
+                            </Icon>
+                        </IconButton>
+                    </div>
+                    <IconButton onClick={() => aboutDialog.showModal()}>
+                        <Info />
                     </IconButton>
+                    <div class="flex-pack">
+                        <IconButton onClick={requestTagEdit}>
+                            <Tags />
+                        </IconButton>
+                        <span>{unknownTagsCount()}</span>
+                    </div>
                 </div>
-                <IconButton onClick={() => aboutDialog.showModal()}>
-                    <Info />
-                </IconButton>
-                <IconButton onClick={requestTagEdit}>
-                    <Tags />
-                </IconButton>
-                <span>{unknownTagsCount()}</span>
             {/if}
         </div>
         <div class="player-range-container">
@@ -746,12 +752,20 @@
     div.controls-m-buttons {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 0.25rem;
         margin-right: 1rem;
+        padding: 0 0.25rem;
 
         & :global(svg) {
             flex: 0 0 auto;
         }
+    }
+    div.flex-pack {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
     }
 
     div.controls-side {
@@ -1035,4 +1049,58 @@
             max-height: 2lh;
         } */
     }
+    @media screen and (width < 420px) {
+        div.container {
+            font-size: 0.8rem;
+        }
+        span.duration {
+            width: 3rem;
+        }
+        div.cover, img {
+            width: 4rem;
+            height: 4rem;
+        }
+        div.controls-m-buttons {
+            flex-wrap: wrap;
+        }
+        div.meta {
+            min-width: 0;
+        }
+        div.controls-middle {
+            min-width: 0;
+        }
+    }
+    @media screen and (height < 360px) {
+        div.container {
+            position: fixed;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        div.meta {
+            height: min-content;
+        }
+    }
+    @media screen and (height < 200px) {
+        div.container {
+            overflow-x: hidden;
+            overflow-y: scroll;
+        }
+        div.gradient {
+            height: 200px;
+        }
+        .metadata.secondary {
+            display: none;
+        }
+        div.cover, img {
+            min-width: 0;
+            min-height: 0;
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+    }
+
 </style>
