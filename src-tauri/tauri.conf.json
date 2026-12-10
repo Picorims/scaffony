@@ -16,8 +16,8 @@
         "width": 1280,
         "height": 720,
         "resizable": true,
-        "minWidth": 380,
-        "minHeight": 300
+        "minWidth": 100,
+        "minHeight": 100
       }
     ],
     "security": {
