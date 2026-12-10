@@ -617,12 +617,9 @@
         box-shadow: 0 0 4px rgb(from var(--bright-color) r g b / 0.75),
             0 0 16px rgb(from var(--bright-color, #00000000) r g b / 0.5);
     }
+
     div.container.mobile-gap {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto;
-        gap: 1rem;
-        padding: 0.5rem 1rem;
-        padding-bottom: 8vh;
+        padding-bottom: calc(100vh - 100svh);
     }
 
     div.gradient {
