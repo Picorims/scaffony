@@ -176,5 +176,13 @@
         div.track-list.classify {
             grid-template-columns: 3rem 1fr 0.5fr 1.5fr 3rem;
         }
+        div.track-list-header {
+            margin-left: 0.5rem;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+        div.header-separator {
+            height: 1.5rem;
+        }
     }
 </style>
