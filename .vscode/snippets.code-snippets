@@ -38,5 +38,22 @@
 			"</script>"
 		],
 		"description": "Insert a Svelte script tag with TypeScript"
+	},
+	"meta": {
+		"scope": "json",
+		"prefix": "meta",
+		"body": [
+			"{",
+			"\t\"title\": null,",
+			"\t\"artist\": null,",
+			"\t\"album_name\": null,",
+			"\t\"year\": null,",
+			"\t\"track_number\": null,",
+			"\t\"disc_number\": null,",
+			"\t\"genre\": null,",
+			"\t\"comment\": null,",
+			"\t\"duration\": null",
+			"}",
+		]
 	}
 }
