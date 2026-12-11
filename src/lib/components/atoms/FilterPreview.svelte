@@ -145,6 +145,8 @@
             {@render indentedBy(Math.max(level - 1, 0))}
         {/if}
         <span class="parenthesis" data-n={((level - 1) % 6) + 1}>)</span>
+    {:else if f.type === "is_virtual"}
+        <span class="track">is_virtual</span>
     {/if}
 {/snippet}
 
@@ -238,6 +240,9 @@
     }
     span.operator {
         color: var(--operation-color);
+    }
+    span.track {
+        color: var(--track-color);
     }
 
     details :global(svg) {

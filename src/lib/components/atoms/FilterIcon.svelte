@@ -8,7 +8,7 @@
     */
    
     import type { Filter } from '$lib/user_data.svelte';
-    import { TagPlus, TagX, FolderCheck, FolderX, SquaresIntersect, SquaresUnite, Icon, ListPlus } from '@lucide/svelte';
+    import { TagPlus, TagX, FolderCheck, FolderX, SquaresIntersect, SquaresUnite, Icon, ListPlus, Drama } from '@lucide/svelte';
 
     interface Props {
         type: Filter["type"]
@@ -41,5 +41,7 @@
         <SquaresIntersect data-type={type} class="filter-icon" />
     {:else if type === "any"}
         <SquaresUnite data-type={type} class="filter-icon" />
+    {:else if type === "is_virtual"}
+        <Drama data-type={type} class="filter-icon" />
     {/if}
 {/snippet}

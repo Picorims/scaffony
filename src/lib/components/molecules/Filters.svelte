@@ -76,6 +76,10 @@
                     <FilterIcon type="any" />
                     <span>Any of...</span>
                 </option>
+                <option value="is_virtual" style:--option-color="var(--track-color)">
+                    <FilterIcon type="is_virtual" />
+                    <span>Is Virtual</span>
+                </option>
             </select>
 
             <Button variant="secondary" text="Add Filter" onclick={() => {
@@ -108,6 +112,9 @@
                             break;
                         case "any":
                             newFilter = { type: "any", children: [] };
+                            break;
+                        case "is_virtual":
+                            newFilter = { type: "is_virtual" };
                             break;
                         default:
                             throw new Error("Unknown filter type: " + typedSelectedValue);
@@ -257,6 +264,9 @@
         }
         &:global([data-type="includes_playlist"]) {
             stroke: var(--playlist-color);
+        }
+        &:global([data-type="is_virtual"]) {
+            stroke: var(--track-color);
         }
     }
 

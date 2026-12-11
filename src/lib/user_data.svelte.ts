@@ -154,6 +154,9 @@ export interface FilterIncludesPlaylist {
     type: "includes_playlist",
     playlist: string,
 }
+export interface FilterIsVirtual {
+    type: "is_virtual",
+}
 
 export type FilterByType = {
     [P in Filter["type"]]: Filter & {type: P}
@@ -167,7 +170,8 @@ export type Filter =
     | FilterTagUndefined
     | FilterAny
     | FilterAll
-    | FilterIncludesPlaylist;
+    | FilterIncludesPlaylist
+    | FilterIsVirtual;
 
 export interface IConfig {
     version: 1;
@@ -561,6 +565,13 @@ function _getFilteredEntries(base: LibraryEntry[], filters: Filter[], level = 0)
                 result = result.filter((entry) => entry.tags[filter.tag] === undefined);
                 if (verbose) {
                     console.log(`${logPrefix} tag_undefined (${filter.tag}): `, result);
+                }
+                break;
+            }
+            case "is_virtual": {
+                result = result.filter((entry) => entry.virtual);
+                if (verbose) {
+                    console.log(`${logPrefix} is_virtual: `, result);
                 }
                 break;
             }
