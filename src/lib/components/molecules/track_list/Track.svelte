@@ -168,11 +168,9 @@
         </div>
         {#if entry.missing}
             <span>Missing</span>
-        {:else if entry.virtual}
-            <span>Virtual</span>
         {:else}
             <div class="actions">
-                {#if !notPlayable}
+                {#if !notPlayable && !entry.virtual}
                     <IconButton onClick={play}>
                         <Play />
                     </IconButton>
