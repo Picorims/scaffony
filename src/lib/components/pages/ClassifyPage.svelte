@@ -39,6 +39,10 @@
         for (const tag of tags) {
             finalArray.push([tag, completionRatios[tag.name]]);
         }
+
+        console.log("tags stats");
+        console.log(finalArray);
+
         return finalArray;
     }
 
@@ -66,7 +70,7 @@
 
         finalArray.sort((a, b) => a[1] - b[1]);
 
-        console.log("alive");
+        console.log("categories stats");
         console.log(finalArray);
 
         return finalArray;

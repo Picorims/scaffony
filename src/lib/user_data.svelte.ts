@@ -378,8 +378,9 @@ export function getActiveTagKeysWithCategorySeparators(entry: LibraryEntry) {
 }
 
 export function getTagCompletionRatio(tagName: string, base: LibraryEntry[]): number {
+    const missingCount = getTagTotalMissingCount(tagName, base);
     let total = base.length;
-    return (config.tags.length - getTagTotalMissingCount(tagName, base)) / total;
+    return 1.0 - getTagTotalMissingCount(tagName, base) / total;
 }
 
 export function getMissingTagsCountForCategory(track: LibraryEntry, category: string) {
