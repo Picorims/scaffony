@@ -3,7 +3,8 @@
 
 :root {
     /* --text: #e9fbfa; */
-    --text: #f8f8f8;
+    /* --text: #f8f8f8; */
+    --text: #fffcea;
     --text-darker-1: oklch(from var(--text) calc(l - 0.05) c h);
     --text-darker-2: oklch(from var(--text) calc(l - 0.1) c h);
     --text-darker-3: oklch(from var(--text) calc(l - 0.15) c h);
@@ -11,7 +12,8 @@
     --text-darker-5: oklch(from var(--text) calc(l - 0.25) c h);
     --text-darker-6: oklch(from var(--text) calc(l - 0.3) c h);
     /* --background: #061c1d; */
-    --background: #1d1d1d;
+    /* --background: #1d1d1d; */
+    --background: #1a1115;
     --background-lighter-0: oklch(from var(--background) calc(l + 0.025) c h);
     --background-lighter-1: oklch(from var(--background) calc(l + 0.05) c h);
     --background-lighter-2: oklch(from var(--background) calc(l + 0.1) c h);
@@ -21,11 +23,14 @@
     --background-darker-0: oklch(from var(--background) calc(l - 0.025) c h);
     --background-darker-1: oklch(from var(--background) calc(l - 0.05) c h);
     --background-darker-2: oklch(from var(--background) calc(l - 0.1) c h);
-    --primary: #26e2e5;
+    /* --primary: #26e2e5; */
+    --primary: #e5c226;
     --primary-darker-1: oklch(from var(--primary) calc(l - 0.05) c h);
     --primary-darker-2: oklch(from var(--primary) calc(l - 0.1) c h);
-    --on-primary: #061c1d;
-    --secondary: #175275;
+    --on-primary: #1d1906;
+    /* --on-primary: #061c1d; */
+    /* --secondary: #175275; */
+    --secondary: #8d3c50;
     --secondary-darker-1: oklch(from var(--secondary) calc(l - 0.05) c h);
     --secondary-darker-2: oklch(from var(--secondary) calc(l - 0.1) c h);
     --accent: #39d976;
