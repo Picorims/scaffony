@@ -16,6 +16,7 @@ import {
     type DirEntry,
     create,
     readTextFile,
+    writeTextFile,
 } from "@tauri-apps/plugin-fs";
 import { platform } from "@tauri-apps/plugin-os";
 import { appState } from "./app_state.svelte";
@@ -1119,7 +1120,7 @@ async function scanDirectory(pathStr: string, relativePath = "", percentFrom = 0
                 let uuidExistsInLib = false;
                 if (hasUUIDfile) {
                     uuid = await readTextFile(pathToMarkerPath(entryFullPath));
-                    uuidExistsInLib = config.library.findIndex(e => e.uuid === uuid) !== -1;
+                    uuidExistsInLib = uuidExistsInLibEntries(uuid);
                 }
                 if (hasUUIDfile && uuid !== null && uuidExistsInLib) {
                     // path changed, cache it for fixing.
@@ -1182,6 +1183,32 @@ async function scanDirectory(pathStr: string, relativePath = "", percentFrom = 0
         } else if (isUUIDFile(entry)) {
             const uuid = await readTextFile(entryFullPath);
             uuidCache[uuid] = relativePath + "/" + entry.name;
+        } else if (isVirtualTrack(entry)) {
+            const data = await readTextFile(entryFullPath);
+            try {
+                const dataJSON: Metadata & {"uuid"?: string} = JSON.parse(data);
+                if (!dataJSON.uuid) {
+                    dataJSON.uuid = self.crypto.randomUUID();
+                    await writeTextFile(entryFullPath, JSON.stringify(dataJSON, undefined, "\t"));
+                    const newEntry: LibraryEntry = {
+                        name: withoutAudioExtension(entry.name),
+                        artist: "Unknown Artist",
+                        path: withoutAudioExtension(entryRelativePath),
+                        extensions: [],
+                        coverPath: cover ? (await join(relativePath, cover)).replaceAll("\\", "/") : null,
+                        tags: {},
+                        uuid: dataJSON.uuid,
+                        missing: false,
+                        virtual: true,
+                        metadata: {...dataJSON}
+                    };
+                    config.library.push(newEntry);
+                } else if (!uuidExistsInLibEntries(dataJSON.uuid)) {
+                    console.warn(`'${entry.name}' UUID not found in library. Manual fix needed.`);
+                }
+            } catch(e) {
+                console.error(`Failed to read virtual track '${entry.name}', skipping.`);
+            }
         } else if (entry.isDirectory) {
             if (entry.name.startsWith(".")) {
                 console.info("Skipping hidden directory " + entry.name);
@@ -1204,6 +1231,10 @@ async function scanDirectory(pathStr: string, relativePath = "", percentFrom = 0
         }
     }
     return false;
+}
+
+function uuidExistsInLibEntries(uuid: string) {
+    return config.library.findIndex(e => e.uuid === uuid) !== -1;
 }
 
 /**
@@ -1250,6 +1281,13 @@ function isAudioFile(entry: DirEntry): boolean {
 
 function isUUIDFile(entry: DirEntry): boolean {
     return isFileWithExtension(entry, [".scfuuid"]); 
+}
+
+function isVirtualTrack(entry: DirEntry): boolean {
+        if (!entry.isFile) {
+        return false;
+    }
+    return entry.name.toLocaleLowerCase().endsWith(".scfvirtual.json");
 }
 
 function isImageFile(entry: DirEntry): boolean {
@@ -1320,6 +1358,16 @@ export async function getEntryAudioPathWithBestExtension(e: LibraryEntry): Promi
     return "";
 }
 
+export async function getVirtualTrackPath(e: LibraryEntry): Promise<string> {
+    if (!e.virtual) {
+        throw new Error(`entry '${e.name}' not virtual.`);
+    }
+    if (appState.libraryPath === null) {
+        return "";
+    }
+    return await join(appState.libraryPath, e.path);
+}
+
 async function currentLibraryAudioFileMissing(libraryEntry: LibraryEntry) {
     if (appState.libraryPath === null) {
         throw new Error("Cannot check for audio file existing. Library not loaded!");
@@ -1339,6 +1387,9 @@ async function fixPaths(libraryPath: string) {
     }
     let pos = 0;
     for (const e of config.library) {
+        if (e.virtual) {
+            continue;
+        }
         appState.progressPercent = pos / config.library.length * 100;
         const uuidPath = uuidCache[e.uuid];
         if (uuidPath === undefined) {
@@ -1509,6 +1560,10 @@ export async function cacheTrackDurations() {
 
     for (let i = 0; i < total; i++) {
         const entry = config.library[i];
+
+        if (entry.virtual) {
+            continue;
+        }
 
         const path = await getEntryAudioPathWithBestExtension(entry);
         if (!await exists(path)) {

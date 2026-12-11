@@ -7,7 +7,8 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 */
 
 import { invoke } from "@tauri-apps/api/core";
-import { getEntryAudioPathWithBestExtension, setTrackMetadata, type LibraryEntry } from "./user_data.svelte";
+import { getEntryAudioPathWithBestExtension, getVirtualTrackPath, setTrackMetadata, type LibraryEntry } from "./user_data.svelte";
+import { readTextFile } from "@tauri-apps/plugin-fs";
 
 export interface Metadata {
     title: string | null,
@@ -32,12 +33,19 @@ export async function getMetadata(track: LibraryEntry): Promise<Metadata> {
         if (track.metadata) {
             return track.metadata;
         } else {
-            const fullPath = await getEntryAudioPathWithBestExtension(track);
-            return await invoke<Metadata>("get_audio_metadata", { path: fullPath }).then((metadata) => {
-                metadata.duration = null;
-                setTrackMetadata(track, metadata);
-                return metadata;
-            });
+            if (track.virtual) {
+                const meta = await readTextFile(await getVirtualTrackPath(track));
+                const metaJSON = JSON.parse(meta);
+                setTrackMetadata(track, metaJSON);
+                return metaJSON;
+            } else {
+                const fullPath = await getEntryAudioPathWithBestExtension(track);
+                return await invoke<Metadata>("get_audio_metadata", { path: fullPath }).then((metadata) => {
+                    metadata.duration = null;
+                    setTrackMetadata(track, metadata);
+                    return metadata;
+                });
+            }
         }
     } catch (e) {
         console.error(`failed to get metadata for ${track.name} (${track.uuid})`, e);

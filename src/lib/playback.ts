@@ -14,7 +14,7 @@ let requestPlayHandlers: (() => void)[] = [];
 let waitListUpdatedHandlers: (() => void)[] = [];
 
 export function setWaitList(list: LibraryEntry[]) {
-    waitList = [...list];
+    waitList = [...list.filter(e => !e.virtual)];
     position = -1;
     updateDataWaitList();
     waitListUpdated();
