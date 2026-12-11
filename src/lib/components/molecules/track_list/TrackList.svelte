@@ -8,7 +8,7 @@
     */
 
     import IconButton from "$lib/components/atoms/IconButton.svelte";
-    import { getFilteredEntries, type Filter, type LibraryEntry } from "$lib/user_data.svelte";
+    import { getFilteredEntries, getFuseSearchEntries, type Filter, type LibraryEntry } from "$lib/user_data.svelte";
     import { ArrowDownWideNarrow, CalendarDays, Disc3, Funnel, ListVideo, Shuffle, TagX, Type, UserRoundPen } from "@lucide/svelte";
     import Track from "./Track.svelte";
     import { setWaitList, requestPlay } from "$lib/playback";
@@ -31,13 +31,14 @@
     let sortingOption: SortingOption = $state("no_sort");
     let filterDialog = $state(document.createElement("dialog"));
     let filters: Filter[] = $state([]);
-
+    let quickSearch = $state("");
     let filteredTracks = $derived(getFilteredEntries(tracks, filters)); 
+    let quickSearchFilteredTracks = $derived(getFuseSearchEntries(filteredTracks, quickSearch));
     let visibleTracks = $derived((() => {
         // TS is drunk and think it can only be no_sort, because it doesn't understand the `bind:value` on select.
         // Or there is something I don't understand, Idk. But it works and it's a personal project sooooo....
         const option = sortingOption as SortingOption;
-        let adaptedTrackList = filteredTracks;
+        let adaptedTrackList = quickSearchFilteredTracks;
         if (option === "by_missing_tag") {
             adaptedTrackList = [...adaptedTrackList].sort((a, b) => Object.keys(a.tags).length - Object.keys(b.tags).length);
         } else if (option === "by_name") {
@@ -65,6 +66,8 @@
         setWaitList(shuffled);
         requestPlay();
     }
+
+    $inspect(quickSearch);
 </script>
 
 <Modal bind:dialog={filterDialog} title="Filter Track List" stickyButtons>
@@ -88,6 +91,7 @@
         <IconButton onClick={() => filterDialog.showModal()}>
             <Funnel />
         </IconButton>
+        <input type="text" placeholder="Quick Search" bind:value={quickSearch} />
         <div class="header-separator"></div>
         <ArrowDownWideNarrow class="darker-icon" />
         <select bind:value={sortingOption} >

@@ -26,6 +26,7 @@ import { objSortedByKey } from "./object";
 import { getRandomIcon } from "./lucide";
 import type { Metadata } from "./metadata";
 import { onConsoleLog } from "./log";
+import Fuse from "fuse.js";
 
 const LIBRARY_PATH_FILE_NAME = "scaffony_current_library.txt";
 const DATA_FILE_NAME = "scaffony_data.json";
@@ -435,6 +436,21 @@ function renamePlaylistInFilters(filters: Filter[], oldName: string, newName: st
 
 export function getTagLibraryEntries(tagName: string): LibraryEntry[] {
     return config.library.filter((entry => entry.tags[tagName] === true));
+}
+
+export function getFuseSearchEntries(base: LibraryEntry[], search: string) {
+    const fuse = new Fuse(base.map(e => ({...e, ...e.metadata})), {
+        keys: ["name", "path", "title", "artist", "album_name", "comment", "year"],
+        useTokenSearch: true,
+        includeScore: true,
+    });
+
+    const searchResult = fuse.search(search);
+    const result: LibraryEntry[] = searchResult
+        .map(e => getConfig().library.find(track => track.uuid === e.item.uuid))
+        .filter(e => e !== undefined);
+
+    return result;
 }
 
 export function getPlaylistLibraryEntries(playlistName: string): LibraryEntry[] {
