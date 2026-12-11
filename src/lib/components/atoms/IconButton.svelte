@@ -98,12 +98,12 @@
 		--icon-btn-dominant-color: var(--warning);
 	}
 
-	@media screen and (width <= 600px) {
+	/* @media screen and (width <= 600px) {
 		button.icon-button:not(.no-shrink) {
 			width: 1.3rem;
 			height: 1.3rem;
 		}
-	}
+	} */
 
 	button.icon-button.accent :global(svg) {
 		stroke: var(--acent);
