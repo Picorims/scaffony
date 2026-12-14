@@ -65,6 +65,7 @@
 
     const DEFAULT_VOLUME = 0.2;
     const POSITION_REFRESH_INTERVAL_MS = 100;
+    const isAndroid = platform() === "android";
 
     let aboutDialog: HTMLDialogElement = $state(document.createElement("dialog"));
     let paused = $state(true);
@@ -120,7 +121,7 @@
                     if (audioPath === "") {
                         return;
                     }
-                    if (platform() === "android") {
+                    if (isAndroid) {
                         // On Android, if using convertFileSrc directly, it fails to play the audio.
                         // (HTTP 206 on first packet, subsequent packets fail, leading to playback error
                         // "Audio playback error: PipelineStatus::PIPELINE_ERROR_READ: FFmpegDemuxer: data source error")
@@ -358,7 +359,7 @@
     {/snippet}
 </Modal>
 
-<div class="container" class:mobile-gap={platform() === "android"} style:--cover-color={activeTrack?.color}>
+<div class="container" class:is-android={isAndroid} style:--cover-color={activeTrack?.color}>
     <div class="gradient"></div>
     <div class="meta">
         <div class="cover">
@@ -407,16 +408,18 @@
                         <ScrollingSpan cssClass="title" text={title} />
                     </span>
                     <span class="metadata"><strong>{artist}</strong></span>
-                    {#if album}
+                    {#if !isAndroid}
+                        {#if album}
+                            <span class="metadata meta-flex secondary">
+                                <span>from album: </span>
+                                <ScrollingSpan text={album} cssClass="shrinkable" />
+                            </span>
+                        {/if}
                         <span class="metadata meta-flex secondary">
-                            <span>from album: </span>
-                            <ScrollingSpan text={album} cssClass="shrinkable" />
+                            <span>{year}{genre}</span>
+                            <ScrollingSpan text={comment} cssClass="shrinkable" />
                         </span>
                     {/if}
-                    <span class="metadata meta-flex secondary">
-                        <span>{year}{genre}</span>
-                        <ScrollingSpan text={comment} cssClass="shrinkable" />
-                    </span>
                 {/await}
             {/if}
         </div>
@@ -624,7 +627,7 @@
             0 0 16px rgb(from var(--bright-color, #00000000) r g b / 0.5);
     }
 
-    div.container.mobile-gap {
+    div.container.is-android {
         /* lvh, dvh, svh always equal to vh (probably because it shows under the nav bar and there's nothing at the top.),
         so using an hard-coded vh value instead. */
         /* padding-bottom: calc(100vh - 100svh); */
@@ -688,6 +691,13 @@
         border: 2px solid var(--bright-color);
         border-top: none;
         border-left: none;
+    }
+
+    .container.is-android {
+        & div.cover, img {
+            width: 3rem;
+            height: 3rem;
+        }
     }
 
     div.meta-text {
@@ -1064,9 +1074,6 @@
         }
         div.controls-middle {
             min-width: 0;
-        }
-        div.cover, img {
-            /* float: left; */
         }
     }
     @media screen and (height < 360px) {
