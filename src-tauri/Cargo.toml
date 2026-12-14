@@ -32,3 +32,4 @@ tauri-plugin-android-fs = { version = "24", features = ["legacy_storage_permissi
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 audiotags = {git = "https://github.com/picorims/audiotags", branch = "main" }
+# tauri-invoke-http = "2.0.0-rc.1"

@@ -20,7 +20,14 @@ use serde_json::Value::Null;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // // initialize the custom invoke system as a HTTP server, allowing the given origins to access it.
+    // let http = tauri_invoke_http::Invoke::new(["http://tauri.localhost", "http://localhost:1420"]);
     tauri::Builder::default()
+        // .invoke_system(http.initialization_script())
+        //  .setup(move |app| {
+        //     http.start(app.handle());
+        //     Ok(())
+        // })
         .plugin(tauri_plugin_android_fs::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_dialog::init())
