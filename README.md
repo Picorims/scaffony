@@ -4,6 +4,13 @@ Yet another music player that focuses on smart, computed playlists and tags.
 
 Made for personal use, so much less care on best practices.
 
+## Android + Chrome inspect
+
+- use `npm run tauri:dev:android`.
+- Use a USB-A port without going through docks.
+- Turn on USB debugging.
+- Have the phone plugged before running the command to not have Android Studio being opened.
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).
