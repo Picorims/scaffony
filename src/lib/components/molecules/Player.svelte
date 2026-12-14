@@ -693,7 +693,7 @@
     div.meta-text {
         flex: 1 1 auto;
         min-width: 0;
-        padding: 0.25rem 0;
+        /* padding: 0.25rem 0; */
         display: flex;
         flex-direction: column;
     }
@@ -1053,15 +1053,8 @@
         } */
     }
     @media screen and (width < 420px) {
-        div.container {
-            font-size: 0.8rem;
-        }
         span.duration {
-            width: 3rem;
-        }
-        div.cover, img {
-            width: 4rem;
-            height: 4rem;
+            width: 4.5rem;
         }
         div.controls-m-buttons {
             flex-wrap: wrap;
@@ -1071,6 +1064,9 @@
         }
         div.controls-middle {
             min-width: 0;
+        }
+        div.cover, img {
+            /* float: left; */
         }
     }
     @media screen and (height < 360px) {
@@ -1089,6 +1085,7 @@
     }
     @media screen and (height < 200px) {
         div.container {
+            font-size: 0.9rem;
             overflow-x: hidden;
             overflow-y: scroll;
         }
