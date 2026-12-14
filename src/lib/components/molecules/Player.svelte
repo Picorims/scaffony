@@ -625,7 +625,10 @@
     }
 
     div.container.mobile-gap {
-        padding-bottom: calc(100vh - 100svh);
+        /* lvh, dvh, svh always equal to vh (probably because it shows under the nav bar and there's nothing at the top.),
+        so using an hard-coded vh value instead. */
+        /* padding-bottom: calc(100vh - 100svh); */
+        padding-bottom: 6vh;
     }
 
     div.gradient {
