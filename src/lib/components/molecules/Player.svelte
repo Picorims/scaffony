@@ -6,7 +6,7 @@
     License, v. 2.0. If a copy of the MPL was not distributed with this
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
-    import { AudioLines, Brackets, type LucideIconNode } from "@lucide/svelte";
+    import { ArrowDownFromLine, ArrowUp, ArrowUpToLine, AudioLines, Brackets, EllipsisVertical, type LucideIconNode } from "@lucide/svelte";
     import { appState } from "$lib/app_state.svelte";
     import {
         Disc3,
@@ -73,7 +73,8 @@
     let rangePositionElement = $state<HTMLInputElement | null>(null);
     let rangeVolumeElement = $state<HTMLInputElement | null>(null);
     let volume = $state(DEFAULT_VOLUME);
-    let volumeVisible = $state(false);
+    let audioSettingsVisible = $state(false);
+    let extraButtonsVisible = $state(true);
     let playbackSpeed = $state(1);
     let playerPositionReadOnly = $state(0);
     let imageOnError = $state(false);
@@ -294,6 +295,9 @@
             console.log("Player - wait list updated");
             activeTrack = getCurrentWaitListEntry();
         });
+        if (isAndroid) {
+            extraButtonsVisible = false;
+        }
         return () => {
             unsubscribePlay();
             unsubscribeWaitList();
@@ -464,11 +468,24 @@
             </div>
 
             <div class="gap"></div>
+
+            {#if isAndroid}
+                <div class="flex-pack">
+                    <IconButton onClick={() => extraButtonsVisible = !extraButtonsVisible}>
+                        {#if extraButtonsVisible}
+                            <ArrowUpToLine />
+                        {:else}
+                            <ArrowDownFromLine />
+                        {/if}
+                    </IconButton>
+                    <span>{unknownTagsCount()}</span>
+                </div>
+            {/if}
             
-            {#if activeTrack !== null}
+            {#if activeTrack !== null && extraButtonsVisible}
                 <div class="flex-pack">
                     <div class="volume-button">
-                        <IconButton onClick={() => volumeVisible = !volumeVisible}>
+                        <IconButton onClick={() => audioSettingsVisible = !audioSettingsVisible}>
                             <Icon>
                                 <!-- https://studio.lucide.dev/edit?value=1.LIRgDAdAnAzAHAAgEwggNiiAgjCBWBXAsBMENBEOfUA6vAQxEtNLAFpiA3EBpZViHAIALAFsQeCEiSJyEOHhjtoSZRHgwJUmXKgQQIqCqhqNcLfJEB2SiI1g05pKstPF-JJGvX1m1eIg%2BoZyOkj6miZqEvpKyKgY1irwSFHiXhA%2BMJTuSgHJFmIZWZTBRgHmMMAU9EwsJEIg2STWECIIre0kZCpqlApwaADaQwBEAMYAlgBO4wA2AKajADQA3hMAHqMAXFTLEwCeO1QQYGT70zswAL4AurdAA&name=ear-cog&source=more -->
                                 <path d="M10.938 21.691A3.5 3.5 0 016 18.5" />
@@ -537,7 +554,7 @@
             {/if}
         </div>
     </div>
-    <div class="controls-side" class:hidden={!volumeVisible}>
+    <div class="controls-side" class:hidden={!audioSettingsVisible}>
         <div class="volume-container">
             <span class="volume">{Math.ceil(volume * 100)}</span>
             {#if volume === 0}
