@@ -8,11 +8,20 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import type { Filter, FilterByType } from "./user_data.svelte";
 
+
+const kToPCache: Record<string, string> = {}
 export function fromKebabToPascalCase(str: string) {
-    return str
-        .split("-")
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join("");
+    const cacheValue = kToPCache[str];
+    if (cacheValue) {
+        return cacheValue
+    } else {
+        const newValue = str
+            .split("-")
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+            .join("");
+        kToPCache[str] = newValue;
+        return newValue;
+    }
 }
 
 export function fromPascalToKebabCase(str: string) {

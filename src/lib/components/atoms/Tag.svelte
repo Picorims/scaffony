@@ -59,13 +59,15 @@
 >
     <div class="icon-label">
         <LucideIcon name={fromKebabToPascalCase(tag.lucideIcon)} />
-        <span class="label">
-            {#if (mode === "classify" || hideCategory) && !forceDisplayCategory }
-                {tag.name.slice(tag.name.indexOf(":") + 1)}
-            {:else}
-                {tag.name.replace(":", " / ")}
-            {/if}
-        </span>
+        {#if !forceShrink}
+            <span class="label">
+                {#if (mode === "classify" || hideCategory) && !forceDisplayCategory }
+                    {tag.name.slice(tag.name.indexOf(":") + 1)}
+                {:else}
+                    {tag.name.replace(":", " / ")}
+                {/if}
+            </span>
+        {/if}
     </div>
     {#if mode === "classify"}
         <span class="buttons">
@@ -199,7 +201,7 @@
         background-color: oklch(from var(--warning) calc(l - 0.3) c h);
     }
     div.tag.normal:not(.classify).force-shrink span.label {
-            display: none;
+        display: none;
     }
     div.tag.normal:not(.classify).force-shrink :global(svg) {
         margin-right: 0;

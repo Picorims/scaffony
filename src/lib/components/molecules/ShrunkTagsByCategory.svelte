@@ -1,6 +1,7 @@
 <script lang="ts">
     import { fromKebabToPascalCase } from "$lib/string";
     import { getActiveTagKeysWithCategorySeparators, getCategoryIcon, getTag, getTagCategory, type LibraryEntry } from "$lib/user_data.svelte";
+    import { platform } from "@tauri-apps/plugin-os";
     import LucideIcon from "../atoms/LucideIcon.svelte";
     import ScrollingSpan from "../atoms/ScrollingSpan.svelte";
     import Tag from "../atoms/Tag.svelte";
@@ -17,7 +18,15 @@
     }
 
     let {entry}: Props = $props();
-    let tagKeys = $derived(getActiveTagKeysWithCategorySeparators(entry));
+    let tagKeys = $derived.by(() => {
+        const tagKeys = getActiveTagKeysWithCategorySeparators(entry);
+        if (isAndroid) {
+            return tagKeys.slice(0, 12);
+        } else {
+            return tagKeys;
+        }
+    });
+    const isAndroid = platform() === "android";
 
     function tagToCategoryToIcon(tag: string) {
         return fromKebabToPascalCase(getCategoryIcon(getTagCategory(tag)));

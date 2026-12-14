@@ -1,3 +1,7 @@
+<script module>
+  let iconCache: Record<string, unknown> = {};
+</script>
+
 <script lang="ts">
     import { CUSTOM_ICON_NAMES } from '$lib/lucide';
     import { fromPascalToKebabCase } from '$lib/string';
@@ -13,7 +17,15 @@
   let { name, ...props }: Props & Omit<IconProps, "iconNode"> = $props();
 
   // const Icon = (icons as unknown as Record<string, unknown>)[(() => name)()] as unknown as typeof IconType;
-  const Icon = $derived((icons as unknown as Record<string, unknown>)[name] as unknown as typeof IconType);
+  const Icon = $derived.by(() => {
+    if (iconCache[name]) {
+      return iconCache[name];
+    } else {
+      const matchingIcon = (icons as unknown as Record<string, unknown>)[name] as unknown as typeof IconType;
+      iconCache[name] = matchingIcon;
+      return matchingIcon;
+    }
+  });
   let nameKebab = $derived(fromPascalToKebabCase(name));
 
   const customIcons: Record<CustomIconNames, Snippet> = {
@@ -39,11 +51,11 @@
     size: 24,
   }
 
-  $effect(() => {
-    if (!Icon && name !== "" && !name.startsWith("Scaffony")) {
-      console.error(`LucideIcon: Icon with name "${(() => name)()}" does not exist.`);
-    }
-  });
+  // $effect(() => {
+  //   if (!Icon && name !== "" && !name.startsWith("Scaffony")) {
+  //     console.error(`LucideIcon: Icon with name "${(() => name)()}" does not exist.`);
+  //   }
+  // });
 </script>
 
 {#snippet customIcon(children: Snippet)}

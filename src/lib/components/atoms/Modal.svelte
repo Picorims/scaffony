@@ -46,7 +46,9 @@
 <dialog bind:this={dialog} class="modal">
 	<h2 class="title">{title}</h2>
 
-	{@render children?.()}
+	{#if dialog && dialog.open}
+		{@render children?.()}
+	{/if}
 
 	<div class="buttons-container" class:sticky={stickyButtons}>
 		{@render buttons?.()}
