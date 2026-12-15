@@ -18,10 +18,11 @@
     }
 
     let {entry}: Props = $props();
+    let baseTagKeys = $derived(getActiveTagKeysWithCategorySeparators(entry));
     let tagKeys = $derived.by(() => {
-        const tagKeys = getActiveTagKeysWithCategorySeparators(entry);
+        const tagKeys = baseTagKeys;
         if (isAndroid) {
-            return tagKeys.slice(0, 12);
+            return tagKeys.slice(0, 8);
         } else {
             return tagKeys;
         }
@@ -51,6 +52,9 @@
                 <LucideIcon name={tagToCategoryToIcon(tagKeys[index + 1])} />
             </span>
         {/if}
+    {/if}
+    {#if index === tagKeys.length - 1 && tagKeys.length < baseTagKeys.length}
+        <span>...</span>
     {/if}
 {/each}
 
