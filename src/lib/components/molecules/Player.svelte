@@ -274,6 +274,11 @@
         return meta;
     }
 
+    function quitEditTagDialog() {
+        sortTags();
+        editTagsDialog.close();
+    }
+
     onMount(() => {
         activeTrack = getCurrentWaitListEntry();
         const unsubscribePlay = onRequestPlay(() => {
@@ -295,6 +300,11 @@
             unsubscribeWaitList();
         };
     });
+
+
+    function sortTags() {
+        throw new Error("Function not implemented.");
+    }
 </script>
 
 <Modal bind:dialog={editTagsDialog} title="Edit tags" stickyButtons>
@@ -350,7 +360,7 @@
         <Button
             text="OK"
             variant="primary"
-            onclick={() => editTagsDialog.close()}
+            onclick={quitEditTagDialog}
         />
     {/snippet}
 </Modal>

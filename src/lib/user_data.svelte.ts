@@ -847,7 +847,6 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
 }
 
 export function commit() {
-    sortTags();
     writeData();
 }
 
@@ -872,6 +871,7 @@ export function addTag(newTag: TagEntry) {
     if (!hasCategory(category)) {
         addCategory(category);
     }
+    sortTags();
     commit();
 }
 
@@ -891,6 +891,7 @@ export function editTag(oldTagName: string, newTag: TagEntry) {
     for (const playlist of config.playlists) {
         renameTagInFilters(playlist.filters, oldTagName, newTag.name);
     }
+    sortTags();
     commit();
 }
 
@@ -902,6 +903,7 @@ export function deleteTag(tagName: string) {
             delete entry.tags[tagName];
         }
     }
+    sortTags();
     commit();
 }
 
