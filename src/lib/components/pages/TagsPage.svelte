@@ -100,11 +100,13 @@
                 {#key editedTag}
                     <Tag {tag} size="normal" shrinkable={false} />
                 {/key}
-                <span class="tracks-info"><strong>{entries.length}</strong> tracks</span>
-                <span class="tracks-info">~ {hourMinutesLetters(entries.reduce<number>((acc, e) => {
-                    acc += e.metadata?.duration ?? 150;
-                    return acc;
-                }, 0))}</span>
+                <span class="tracks-extra">
+                    <span class="tracks-info"><strong>{entries.length}</strong> tracks</span>
+                    <span class="tracks-info">~ {hourMinutesLetters(entries.reduce<number>((acc, e) => {
+                        acc += e.metadata?.duration ?? 150;
+                        return acc;
+                    }, 0))}</span>
+                </span>
             </div>
             <div class="tag-actions">
                 <IconButton onClick={() => {
@@ -282,6 +284,9 @@
         display: flex;
         align-items: center;
     }
+    span.tracks-extra {
+        display: inline-flex;
+    }
     span.tracks-info {
         margin-left: 1em;
         font-size: 0.9rem;
@@ -300,5 +305,21 @@
         flex-direction: column;
         margin-bottom: 1em;
         gap: 0.25em;
+    }
+
+    @media screen and (width < 420px) {
+        div.meta {
+            flex: 1 1 auto;
+            justify-content: space-between;
+        }
+        span.tracks-extra {
+            flex-direction: column;
+            align-items: flex-end;
+
+            & > * {
+                flex: 0 0 auto;
+                text-wrap: nowrap;
+            }
+        }
     }
 </style>
