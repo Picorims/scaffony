@@ -56,6 +56,7 @@
     import AboutModal from "./AboutModal.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
     import PlayerAudioSettings from "./PlayerAudioSettings.svelte";
+    import PlayerMetadata from "./PlayerMetadata.svelte";
 
     const DEFAULT_VOLUME = 0.2;
     const POSITION_REFRESH_INTERVAL_MS = 100;
@@ -70,7 +71,6 @@
     let audioSettingsVisible = $state(false);
     let extraButtonsVisible = $state(true);
     let playerPositionReadOnly = $state(0);
-    let imageOnError = $state(false);
     let activeTrack = $state<LibraryEntry | null>(null);
     let metadataPromise = $derived(getTrackMetadata(activeTrack));
     let unknownTagsCount = $derived(() => {
@@ -95,7 +95,6 @@
     });
 
     $effect(() => {
-        imageOnError = false;
         if (audioElement && activeTrack !== null) {
             const loadAudio = async () => {
                 // FIXME idk why activeTrack can be undefined.
@@ -355,69 +354,7 @@
 
 <div class="container" class:audio-settings-hidden={!audioSettingsVisible} class:is-android={isAndroid} style:--cover-color={activeTrack?.color}>
     <div class="gradient"></div>
-    <div class="meta">
-        <div class="cover">
-        <!-- FIXME Idk why activeTrack can be undefined -->
-            {#if imageOnError || activeTrack === null || activeTrack === undefined || activeTrack?.coverPath === null || appState.libraryPath === null}
-                <Disc3 stroke="var(--text-darker-1)" width="48" height="48" />
-            {:else}
-                {#await join(appState.libraryPath, activeTrack?.coverPath) then fullPath}
-                    <img
-                        src={activeTrack?.coverPath
-                            ? convertFileSrc(fullPath)
-                            : ""}
-                        alt={`${activeTrack?.name} by ${activeTrack?.artist} - cover`}
-                        onerror={() => (imageOnError = true)}
-                    />
-                {/await}
-            {/if}
-        </div>
-        <div class="meta-text">
-            {#if appState.libraryPath !== null && activeTrack !== null}
-                {#await metadataPromise then metadata}
-                    {@const disc = metadata?.disc_number}
-                    {@const track = metadata?.track_number}
-                    {@const title = `${metadata?.title ?? activeTrack?.name ?? "-"}`}
-                    {@const artist = `by ${metadata?.artist ?? activeTrack?.artist ?? "-"}`}
-                    {@const year = metadata?.year ? `${metadata.year}` : ""}
-                    {@const album = metadata?.album_name}
-                    {@const genre = metadata?.genre
-                        ? `, ${metadata?.genre}`
-                        : ""}
-                    {@const comment = metadata?.comment
-                        ? `, ${metadata?.comment}`
-                        : ""}
-                    <span class="disc-and-title">
-                        {#if disc || track}
-                            <span class="disc-number">
-                                <span class="disc-v">
-                                    {disc ?? 1}
-                                </span>
-                                <span class="track-v">
-                                    {track ?? "-"}
-                                </span>
-                            </span>
-                        {/if}
-
-                        <ScrollingSpan cssClass="title" text={title} />
-                    </span>
-                    <span class="metadata"><strong>{artist}</strong></span>
-                    {#if !isAndroid}
-                        {#if album}
-                            <span class="metadata meta-flex secondary">
-                                <span>from album: </span>
-                                <ScrollingSpan text={album} cssClass="shrinkable" />
-                            </span>
-                        {/if}
-                        <span class="metadata meta-flex secondary">
-                            <span>{year}{genre}</span>
-                            <ScrollingSpan text={comment} cssClass="shrinkable" />
-                        </span>
-                    {/if}
-                {/await}
-            {/if}
-        </div>
-    </div>
+    <PlayerMetadata {activeTrack} {metadataPromise} />
     <div class="controls-middle">
         <div class="controls-m-buttons">
             {#key activeTrack}
@@ -610,106 +547,8 @@
         z-index: 10;
     }
 
-    div.meta {
-        min-width: 256px;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-    span.meta-flex {
-        display: inline-flex;
-        gap: 1ch;
-        & :global(.shrinkable) {
-            flex: 1 1 auto;
-        }
-    }
 
-    div.cover {
-        border: 1px solid var(--background-lighter-2);
-        width: 6rem;
-        height: 6rem;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
 
-    img {
-        width: 6rem;
-        height: 6rem;
-        object-fit: cover;
-        min-width: 50px;
-        min-height: 50px;
-        background-color: var(--background-lighter-0);
-        box-shadow: 0 0 8px var(--bright-color),
-            0 0 32px rgb(from var(--bright-color) r g b / 0.45),
-            0 0 64px rgb(from var(--bright-color) r g b / 0.25),
-            inset 0 0 4px var(--bright-color);
-        border: 2px solid var(--bright-color);
-        border-top: none;
-        border-left: none;
-    }
-
-    .container.is-android {
-        & div.cover, img {
-            width: 3rem;
-            height: 3rem;
-        }
-    }
-
-    div.meta-text {
-        flex: 1 1 auto;
-        min-width: 0;
-        /* padding: 0.25rem 0; */
-        display: flex;
-        flex-direction: column;
-    }
-    span.disc-and-title {
-        display: flex;
-        width: 100%;
-        gap: 0.5rem;
-    }
-    span.disc-and-title :global(span.title) {
-        flex: 1 1 auto;
-    }
-    span.metadata {
-        white-space: nowrap;
-        overflow: hidden;
-        /* text-overflow: ellipsis; */
-    }
-    span.disc-number {
-        flex: 0 0 auto;
-        display: inline-flex;
-        gap: 0.75em;
-        border: 1px solid var(--background-lighter-3);
-        padding: 0 0.5em;
-        border-radius: 1rem;
-        background-color: var(--background);
-        overflow: hidden;
-    }
-    span.disc-v {
-        position: relative;
-        z-index: 10;
-    }
-    span.disc-v::after {
-        content: "";
-        position: absolute;
-        background-color: var(--background-lighter-3);
-        width: 500%;
-        height: 500%;
-        top: -50%;
-        right: 70%;
-        z-index: -1;
-        transform: rotate(20deg);
-    }
-    span.disc-and-title :global(span.title) {
-        font-weight: bold;
-        color: var(--text);
-    }
-    span.metadata {
-        color: var(--text-darker-1);
-        font-size: 0.8em;
-    }
 
     div.controls-middle {
         display: flex;
@@ -935,16 +774,6 @@
             width: 100%;
         }
 
-        div.meta {
-            gap: 0.5rem;
-            padding-right: 0.5rem;
-        }
-
-        div.cover, img {
-            width: 5rem;
-            height: 5rem;
-        }
-
         div.controls-m-buttons {
             gap: 0.4rem;
         }
@@ -983,9 +812,6 @@
         div.controls-m-buttons {
             flex-wrap: wrap;
         }
-        div.meta {
-            min-width: 0;
-        }
         div.controls-middle {
             min-width: 0;
         }
@@ -1000,9 +826,6 @@
             flex-direction: column;
             justify-content: space-between;
         }
-        div.meta {
-            height: min-content;
-        }
     }
     @media screen and (height < 200px) {
         div.container {
@@ -1013,15 +836,5 @@
         div.gradient {
             height: 200px;
         }
-        .metadata.secondary {
-            display: none;
-        }
-        div.cover, img {
-            min-width: 0;
-            min-height: 0;
-            width: 2.5rem;
-            height: 2.5rem;
-        }
     }
-
 </style>
