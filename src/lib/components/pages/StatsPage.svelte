@@ -716,8 +716,7 @@
 
     @media screen and (width <= 640px) {
         div.container {
-            padding-top: 0.5rem;
-            padding-left: 0.5rem;
+            padding: 0.5rem;
         }
 
         div.chart-container {
