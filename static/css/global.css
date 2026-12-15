@@ -48,6 +48,10 @@
     --error: #ff4c82;
     --error-darker-1: oklch(from var(--error) calc(l - 0.05) c h);
     --error-darker-2: oklch(from var(--error) calc(l - 0.1) c h);
+    --progress-0: #7c45fa;
+    --progress-1: #ee804d;
+    --progress-2: #39d9a5;
+    --progress-3: #e5c226;
     --lvl-1: rgb(7, 120, 165);
     --lvl-2: rgb(180, 114, 52);
     --lvl-3: rgb(59, 184, 111);

@@ -232,10 +232,10 @@
     span.percent::after {
         --percent: attr(data-percent %);
         --fill: if(
-            style(--percent < 15%): var(--error);
-            style(--percent < 30%): var(--warning);
-            style(--percent < 75%): var(--correct);
-            else: var(--primary);
+            style(--percent < 15%): var(--progress-0);
+            style(--percent < 30%): var(--progress-1);
+            style(--percent < 75%): var(--progress-2);
+            else: var(--progress-3);
         );
         position: absolute;
         content: "";
