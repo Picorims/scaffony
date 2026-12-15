@@ -6,16 +6,14 @@
     License, v. 2.0. If a copy of the MPL was not distributed with this
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
-    import { ArrowDownFromLine, ArrowUp, ArrowUpToLine, AudioLines, Brackets, EllipsisVertical, type LucideIconNode } from "@lucide/svelte";
+    import { ArrowDownFromLine, ArrowUpToLine, AudioLines, Brackets } from "@lucide/svelte";
     import { appState } from "$lib/app_state.svelte";
     import {
         Disc3,
-        Ear,
         Icon,
         Info,
         Pause,
         Play,
-        Settings,
         SkipBack,
         SkipForward,
         Square,
