@@ -42,15 +42,19 @@
         {@const entries = getPlaylistLibraryEntries(playlist.name)}
         <div class="playlist-entry">
             <div class="meta">
-                <div class="cover" style:--color={playlist.colorHex}>
-                    <LucideIcon name={fromKebabToPascalCase(playlist.lucideIcon)} />
-                </div>
-                <span>{playlist.name}</span>
-                <span class="tracks-info"><strong>{entries.length}</strong> tracks</span>
-                <span class="tracks-info">~ {hourMinutesLetters(entries.reduce<number>((acc, e) => {
-                    acc += e.metadata?.duration ?? 150;
-                    return acc;
-                }, 0))}</span>
+                <span class="cover-and-name">
+                    <div class="cover" style:--color={playlist.colorHex}>
+                        <LucideIcon name={fromKebabToPascalCase(playlist.lucideIcon)} />
+                    </div>
+                    <span>{playlist.name}</span>
+                </span>
+                <span class="tracks-extra">
+                    <span class="tracks-info"><strong>{entries.length}</strong> tracks</span>
+                    <span class="tracks-info">~ {hourMinutesLetters(entries.reduce<number>((acc, e) => {
+                        acc += e.metadata?.duration ?? 150;
+                        return acc;
+                    }, 0))}</span>
+                </span>
             </div>
 
             <div class="playlist-actions">
@@ -185,13 +189,22 @@
     }
 
     div.meta {
+        flex: 1 1 auto;
+        width: max-content;
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
-        gap: 0.5em;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+    }
+    span.cover-and-name {
+        display: inline-flex;
+        gap: 0.5rem;
         align-items: center;
     }
     div.cover {
+        flex: 0 0 auto;
         width: 2rem;
         height: 2rem;
         display: flex;
@@ -206,7 +219,11 @@
         stroke: var(--color);
     }
 
+    span.tracks-extra {
+        display: inline-flex;
+    }
     span.tracks-info {
+        flex: 0 0 auto;
         margin-top: 0.1em;
         margin-left: 1em;
         font-size: 0.9rem;
@@ -214,6 +231,7 @@
     }
 
     div.playlist-actions {
+        flex: 0 0 auto;
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
@@ -225,5 +243,16 @@
         flex-direction: column;
         margin-bottom: 1em;
         gap: 0.25em;
+    }
+
+    @media screen and (width < 420px) {
+        span.tracks-extra {
+            flex-direction: column;
+
+            & > * {
+                flex: 0 0 auto;
+                text-wrap: nowrap;
+            }
+        }
     }
 </style>
