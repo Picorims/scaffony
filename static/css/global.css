@@ -13,7 +13,7 @@
     --text-darker-6: oklch(from var(--text) calc(l - 0.3) c h);
     /* --background: #061c1d; */
     /* --background: #1d1d1d; */
-    --background: #1a1115;
+    --background: #1a0a2d;
     --background-lighter-0: oklch(from var(--background) calc(l + 0.025) c h);
     --background-lighter-1: oklch(from var(--background) calc(l + 0.05) c h);
     --background-lighter-2: oklch(from var(--background) calc(l + 0.1) c h);
@@ -30,13 +30,15 @@
     --on-primary: #1d1906;
     /* --on-primary: #061c1d; */
     /* --secondary: #175275; */
-    --secondary: #8d3c50;
+    --secondary: #911260;
     --secondary-darker-1: oklch(from var(--secondary) calc(l - 0.05) c h);
     --secondary-darker-2: oklch(from var(--secondary) calc(l - 0.1) c h);
-    --accent: #39d976;
+    /* --accent: #39d976; */
+    --accent: #39d9a5;
     --accent-darker-1: oklch(from var(--accent) calc(l - 0.05) c h);
     --accent-darker-2: oklch(from var(--accent) calc(l - 0.1) c h);
-    --on-accent: #061d0f;
+    /* --on-accent: #061d0f; */
+    --on-accent: #061d17;
     --correct: #4ce07b;
     --correct-darker-1: oklch(from var(--correct) calc(l - 0.05) c h);
     --correct-darker-2: oklch(from var(--correct) calc(l - 0.1) c h);
