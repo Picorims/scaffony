@@ -29,6 +29,7 @@
     import Filters from "../molecules/Filters.svelte";
     import FilterPreview from "../atoms/FilterPreview.svelte";
     import FilterTemplates from "../molecules/FilterTemplates.svelte";
+    import { platform } from "@tauri-apps/plugin-os";
 
     const DEFAULT_FONT_SIZE = 16;
 
@@ -467,7 +468,8 @@
             {#each tagsSortedByMissing as tag}
                 {@const missingCount = getTagTotalMissingCount(tag.name, tracks)}
                 {@const anchor = tag.name.replaceAll("_","-").replace(":","-")}
-                <div class="tag-split" style={`anchor-name: --${anchor}`} style:--color={tag.colorHex} style:--width={missingCount / totalMissingCount * 150 + "%"}>
+                {@const scaling = platform() === "android" ? 1000 : 150}
+                <div class="tag-split" style={`anchor-name: --${anchor}`} style:--color={tag.colorHex} style:--width={missingCount / totalMissingCount * scaling + "%"}>
                     <span>{missingCount}</span>
                 </div>
                 <span class="anchored" style={`position-anchor: --${anchor}`} style:--color={tag.colorHex}>
