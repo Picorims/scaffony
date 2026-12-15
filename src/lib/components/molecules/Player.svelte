@@ -653,7 +653,7 @@
 
     div.gradient {
         position: absolute;
-        z-index: 0;
+        z-index: 9;
         width: 100%;
         height: 100%;
         top: 0;
@@ -667,7 +667,7 @@
         box-shadow: inset 0 0 4px rgb(from var(--bright-color) r g b / 0.4);
     }
     div.container > :not(.gradient) {
-        z-index: 1;
+        z-index: 10;
     }
 
     div.meta {

@@ -76,6 +76,13 @@
             left: calc(-1 * var(--gap-size));
             top: 0;
         }
+
+    }
+    @media screen and (width < 420px) {
+        nav {
+            position: absolute;
+            z-index: 5;
+        }
     }
 
 </style>

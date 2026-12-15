@@ -62,8 +62,10 @@
         transition: 0.5s var(--menu-bezier);
         transition-property: max-width;
 
-        &.with-menu {
-            max-width: calc(100% - var(--menu-width));
+        @media screen and (width > 420px) {
+            &.with-menu {
+                max-width: calc(100% - var(--menu-width));
+            }
         }
     }
 </style>
