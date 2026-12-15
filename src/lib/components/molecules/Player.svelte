@@ -9,7 +9,6 @@
     import { ArrowDownFromLine, ArrowUpToLine } from "@lucide/svelte";
     import { appState } from "$lib/app_state.svelte";
     import {
-        Disc3,
         Icon,
         Info,
         Pause,
@@ -45,13 +44,11 @@
     } from "$lib/playback";
     import { platform } from "@tauri-apps/plugin-os";
     import { readFile } from "@tauri-apps/plugin-fs";
-    import { join } from "@tauri-apps/api/path";
     import Modal from "../atoms/Modal.svelte";
     import Tag from "../atoms/Tag.svelte";
     import Button from "../atoms/Button.svelte";
     import { getMetadata } from "$lib/metadata";
     import { fromKebabToPascalCase, minutesSeconds } from "$lib/string";
-    import ScrollingSpan from "../atoms/ScrollingSpan.svelte";
     import ShrunkTagsByCategory from "./ShrunkTagsByCategory.svelte";
     import AboutModal from "./AboutModal.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
