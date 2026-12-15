@@ -64,6 +64,7 @@
     let audioElement = $state<HTMLAudioElement | null>(null);
     let rangePositionElement = $state<HTMLInputElement | null>(null);
     let volume = $state(DEFAULT_VOLUME);
+    let playNextTrackLocked = $state(false);
     let playbackSpeed = $state(1);
     let audioSettingsVisible = $state(false);
     let extraButtonsVisible = $state(true);
@@ -150,6 +151,7 @@
     async function tryPlayAgain(d = 0) {
         try {
             await audioElement?.play()
+            playNextTrackLocked = false;
         } catch (e) {
             console.log(e, d);
             if (d > 1000) {
@@ -230,6 +232,10 @@
     }
 
     function playNextTrack() {
+        if (playNextTrackLocked) {
+            return;
+        }
+        playNextTrackLocked = true;
         const newTrack = getNextWaitListEntry();
         if (newTrack !== null) {
             activeTrack = newTrack;
