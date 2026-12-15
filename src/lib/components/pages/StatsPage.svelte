@@ -395,7 +395,7 @@
     {/snippet}
 </Modal>
 
-<div class="container">
+<div class="container" class:is-android={platform() === "android"}>
     <h1>Statistics</h1>
 
     <div class="header">
@@ -580,6 +580,7 @@
             cursor: pointer;
             container: tag-split / inline-size;
             border-radius: 4px;
+            user-select: none;
             
             & span {
                 display: inline-block;
@@ -609,6 +610,9 @@
             border-radius: 4px;
             /* position-try-fallbacks: flip-block flip-inline; */
         }
+    }
+    .container.is-android .anchored {
+        margin-bottom: 1.5rem;
     }
 
     @container tag-split (width < 24px) {
