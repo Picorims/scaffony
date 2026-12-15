@@ -29,7 +29,10 @@
 		onOpen = () => {},
 	}: Props = $props();
 
+	let renderChildren = $state(false);
+
 	function onToggle() {
+		renderChildren = dialog.open;
 		if (dialog.open) {
 			onOpen();
 		}
@@ -46,7 +49,7 @@
 <dialog bind:this={dialog} class="modal">
 	<h2 class="title">{title}</h2>
 
-	{#if dialog && dialog.open}
+	{#if renderChildren}
 		{@render children?.()}
 	{/if}
 
