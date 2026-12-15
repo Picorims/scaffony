@@ -24,6 +24,12 @@
     const isAndroid = platform() === "android";
     let { activeTrack, metadataPromise }: Props = $props();
     let imageOnError = $state(false);
+
+    $effect(() => {
+        if (activeTrack) {
+            imageOnError = false;
+        }
+    });
 </script>
 
 <div class="meta" class:is-android={isAndroid}>
