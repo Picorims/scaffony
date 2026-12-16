@@ -276,7 +276,8 @@
             width: min-content;
         } */
         div.tag:not(.no-mobile-view) span.buttons {
-            flex: 1;
+            flex: 1 1 auto;
+            width: 100%;
             border-left: 0px;
             margin-left: 0;
             padding-left: 0;
