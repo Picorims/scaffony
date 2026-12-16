@@ -13,7 +13,8 @@
     --text-darker-6: oklch(from var(--text) calc(l - 0.3) c h);
     /* --background: #061c1d; */
     /* --background: #1d1d1d; */
-    --background: #1a0a2d;
+    /* --background: #1a0a2d; */
+    --background: #160e1a;
     --background-lighter-0: oklch(from var(--background) calc(l + 0.025) c h);
     --background-lighter-1: oklch(from var(--background) calc(l + 0.05) c h);
     --background-lighter-2: oklch(from var(--background) calc(l + 0.1) c h);
