@@ -30,6 +30,7 @@
         getTagCategories,
         getTagCategory,
         setTagState,
+        sortTags,
         type LibraryEntry,
     } from "$lib/user_data.svelte";
     import { onMount } from "svelte";
@@ -300,11 +301,6 @@
             unsubscribeWaitList();
         };
     });
-
-
-    function sortTags() {
-        throw new Error("Function not implemented.");
-    }
 </script>
 
 <Modal bind:dialog={editTagsDialog} title="Edit tags" stickyButtons>

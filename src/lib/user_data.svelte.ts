@@ -850,7 +850,7 @@ export function commit() {
     writeData();
 }
 
-function sortTags() {
+export function sortTags() {
     config.tags.sort((a, b) => a.name.localeCompare(b.name));
     sortTagsOnLibraryEntries();
 }
