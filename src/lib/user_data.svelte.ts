@@ -361,6 +361,9 @@ export function getTagCategory(tagName: string) {
  * with a " " space string to split categories.
  */
 export function getActiveTagKeysWithCategorySeparators(entry: LibraryEntry) {
+    if (!entry) {
+        return [];
+    }
     return Object.keys(entry.tags).filter(t => entry.tags[t]).reduce<string[]>((acc: string[], v) => {
         if (acc.length > 0) {
             const prev = acc[acc.length - 1];
