@@ -196,7 +196,6 @@
         flex-wrap: nowrap;
         gap: 0.5rem;
         align-items: center;
-        justify-content: space-between;
     }
     span.cover-and-name {
         display: inline-flex;
@@ -245,7 +244,10 @@
         gap: 0.25em;
     }
 
-    @media screen and (width < 420px) {
+    @media screen and (width < 640px) {
+        div.meta {
+            justify-content: space-between;
+        }
         span.tracks-extra {
             flex-direction: column;
 
