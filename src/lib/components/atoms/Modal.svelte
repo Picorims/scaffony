@@ -114,6 +114,7 @@
 	@media screen and (width < 620px) {
 		dialog.modal {
 			padding: 0.5rem 0.25rem;
+			min-width: 95vw;
 		}
 	}
 </style>
