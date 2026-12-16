@@ -291,9 +291,10 @@
         grid-column: 2 / span 3;
         grid-row: 2 / span 2;
     }
-    div.tags.classify {
+    div.tags.classify {      
+        --base-size: 16rem;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(var(--base-size), 1fr));
         grid-auto-rows: min-content;
         gap: 0.25rem;
         margin: 0.5rem;
@@ -330,6 +331,7 @@
             font-size: 0.8rem;
         }
         div.tags.classify {
+            --base-size: 8rem;
             height: calc(var(--base-height) * 6);
             grid-row: 2 / span;
             padding: 0.25rem;
