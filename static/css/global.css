@@ -35,7 +35,8 @@
     --secondary-darker-1: oklch(from var(--secondary) calc(l - 0.05) c h);
     --secondary-darker-2: oklch(from var(--secondary) calc(l - 0.1) c h);
     /* --accent: #39d976; */
-    --accent: #39d9a5;
+    /* --accent: #39d9a5; */
+    --accent: #08ce8e;
     --accent-darker-1: oklch(from var(--accent) calc(l - 0.05) c h);
     --accent-darker-2: oklch(from var(--accent) calc(l - 0.1) c h);
     /* --on-accent: #061d0f; */
