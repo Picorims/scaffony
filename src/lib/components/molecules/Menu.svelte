@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ChartNoAxesCombined, Icon, LibraryBig, ListMusic, ListOrdered, ScrollText, Shapes, Tags } from "@lucide/svelte";
+    import { ChartNoAxesCombined, Home, House, Icon, LibraryBig, ListMusic, ListOrdered, ScrollText, Shapes, Tags } from "@lucide/svelte";
     import MenuEntry from "../atoms/MenuEntry.svelte";
     import type { PageType } from "./Page.svelte";
     import { appState, navigateTo } from "$lib/app_state.svelte";
@@ -27,6 +27,7 @@
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
     const entries: Array<{ text: string; Icon: typeof Icon; page: PageType }> = [
+        { text: "Home", Icon: House, page: "home" },
         { text: "Library", Icon: LibraryBig, page: "library" },
         { text: "Playlists", Icon: ListMusic, page: "playlists" },
         { text: "Tags", Icon: Tags, page: "tags" },

@@ -20,7 +20,7 @@
 
 <style>
     div.container {
-        padding-top: 1rem;
+        padding-top: 0.5rem;
         display: flex;
         flex-direction: column;
         flex-wrap: nowrap;
@@ -30,11 +30,6 @@
 
     h1 {
         margin-left: 1rem;
-    }
-
-    @media screen and (width <= 600px) {
-        div.container {
-            padding-top: 0.5rem;
-        }
+        margin-bottom: 0.5rem;
     }
 </style>

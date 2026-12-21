@@ -7,13 +7,14 @@
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
     
-    export type PageType = "library" | "playlists" | "tags" | "classify" | "tag" | "playlist" | "waitlist" | "stats" | "logs";
+    export type PageType = "library" | "playlists" | "tags" | "classify" | "tag" | "playlist" | "waitlist" | "stats" | "logs" | "home";
 </script>
 
 <script lang="ts">
     import { appState } from "$lib/app_state.svelte";
 
     import ClassifyPage from "../pages/ClassifyPage.svelte";
+    import HomePage from "../pages/HomePage.svelte";
 
     import LibraryPage from "../pages/LibraryPage.svelte";
     import LogsPage from "../pages/LogsPage.svelte";
@@ -31,7 +32,9 @@
 </script>
 
 <div class="page" class:with-menu={appState.menuVisible}>
-    {#if activePage === "library"}
+    {#if activePage === "home"}
+        <HomePage />
+    {:else if activePage === "library"}
         <LibraryPage />
     {:else if activePage === "playlists"}
         <PlaylistsPage />
