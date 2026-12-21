@@ -15,7 +15,7 @@
 
 <div class="container">
     <h1>Wait List</h1>
-    <TrackList tracks={waitListTracks} notPlayable />
+    <TrackList tracks={waitListTracks} notPlayable showIndex />
 </div>
 
 <style>

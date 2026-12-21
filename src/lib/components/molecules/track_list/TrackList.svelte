@@ -23,11 +23,12 @@
         mode?: "playback" | "classify";
         classifyFilter?: string;
         notPlayable?: boolean;
+        showIndex ?: boolean;
     }
 
     type SortingOption = "by_missing_tag" | "by_name" | "by_artist" | "by_year" | "by_album" | "no_sort";
 
-    const { tracks, mode = "playback", classifyFilter, notPlayable = false }: Props = $props();
+    const { tracks, mode = "playback", classifyFilter, notPlayable, showIndex }: Props = $props();
     let sortingOption: SortingOption = $state("no_sort");
     let filterDialog = $state(document.createElement("dialog"));
     let filters: Filter[] = $state([]);
@@ -126,7 +127,7 @@
     </div>
     <div class="track-list" class:classify={mode === "classify"}>
         {#each visibleTracks as track, index (track.uuid)}
-            <Track entry={track} {index} {mode} {classifyFilter} {notPlayable} />
+            <Track entry={track} {index} {mode} {classifyFilter} {notPlayable} {showIndex} />
         {/each}
     </div>
 </div>

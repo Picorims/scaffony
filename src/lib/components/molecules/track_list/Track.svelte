@@ -37,9 +37,10 @@
         mode: "playback" | "classify";
         classifyFilter?: string;
         notPlayable?: boolean;
+        showIndex?: boolean;
     }
 
-    const { entry, index, mode, classifyFilter, notPlayable = false }: Props = $props();
+    const { entry, index, mode, classifyFilter, notPlayable = false, showIndex = false }: Props = $props();
     let imageInError = $state(false);
     let metadataDefault = $state<Metadata>({
         title: entry.name,
@@ -184,6 +185,11 @@
                 <IconButton onClick={about}>
                     <Info />
                 </IconButton>
+                {#if showIndex}
+                    <span class="index">
+                        {index + 1}
+                    </span>
+                {/if}
             </div>
         {/if}
     {/if}
@@ -322,6 +328,10 @@
         height: calc(var(--height) - 2px);
         width: min-content;
         grid-row: 1 / span 3;
+    }
+
+    span.index {
+        margin-left: 0.25rem;
     }
 
     @media screen and (width <= 640px) {
