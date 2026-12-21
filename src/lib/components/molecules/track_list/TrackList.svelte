@@ -8,7 +8,7 @@
     */
 
     import IconButton from "$lib/components/atoms/IconButton.svelte";
-    import { getFilteredEntries, getFuseSearchEntries, type Filter, type LibraryEntry } from "$lib/user_data.svelte";
+    import { getDefaultPlaylistFilter, getFilteredEntries, getFuseSearchEntries, type Filter, type LibraryEntry } from "$lib/user_data.svelte";
     import { ArrowDownWideNarrow, CalendarDays, Disc3, Funnel, ListVideo, Shuffle, TagX, Type, UserRoundPen } from "@lucide/svelte";
     import Track from "./Track.svelte";
     import { setWaitList, requestPlay } from "$lib/playback";
@@ -17,6 +17,7 @@
     import Filters from "../Filters.svelte";
     import { hourMinutesLetters } from "$lib/string";
     import FilterTemplates from "../FilterTemplates.svelte";
+    import { onMount } from "svelte";
 
     interface Props {
         tracks: LibraryEntry[];
@@ -67,6 +68,14 @@
         setWaitList(shuffled);
         requestPlay();
     }
+
+    onMount(() => {
+        let defaultPlaylistFilter = getDefaultPlaylistFilter();
+        if (defaultPlaylistFilter) {
+            console.log("Using default filter from " + defaultPlaylistFilter.name);
+            filters = [...defaultPlaylistFilter.filters];
+        }
+    });
 
     $inspect(quickSearch);
 </script>

@@ -120,6 +120,7 @@ export interface PlaylistEntry {
     lucideIcon: string;
     filters: Filter[];
     PinAsFilterTemplate: boolean;
+    isTemplateDefault: boolean;
 }
 
 export interface FilterIncludesCategory {
@@ -228,6 +229,7 @@ const DEFAULT_CONFIG: IConfig = {
                 },
             ],
             PinAsFilterTemplate: false,
+            isTemplateDefault: false,
         },
         {
             name: "Good stuff",
@@ -244,6 +246,7 @@ const DEFAULT_CONFIG: IConfig = {
                 },
             ],
             PinAsFilterTemplate: false,
+            isTemplateDefault: false,
         },
         {
             name: "No mood tag",
@@ -256,6 +259,7 @@ const DEFAULT_CONFIG: IConfig = {
                 },
             ],
             PinAsFilterTemplate: false,
+            isTemplateDefault: false,
         },
         {
             name: "No genre tag",
@@ -268,6 +272,7 @@ const DEFAULT_CONFIG: IConfig = {
                 },
             ],
             PinAsFilterTemplate: false,
+            isTemplateDefault: false,
         },
         {
             name: "No energy tag",
@@ -280,6 +285,7 @@ const DEFAULT_CONFIG: IConfig = {
                 },
             ],
             PinAsFilterTemplate: false,
+            isTemplateDefault: false,
         }
     ],
     categories: {
@@ -845,6 +851,9 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
         if (playlist.PinAsFilterTemplate === undefined) {
             playlist.PinAsFilterTemplate = false;
         }
+        if (playlist.isTemplateDefault === undefined) {
+            playlist.isTemplateDefault = false;
+        }
     }
     return data;
 }
@@ -963,8 +972,22 @@ export function isCategoryExclusive(category: string) {
 } 
 
 export function addPlaylist(newPlaylist: PlaylistEntry) {
+    if (newPlaylist.isTemplateDefault) {
+        for (const playlist of config.playlists) {
+            playlist.isTemplateDefault = false;
+        }
+    }
     config.playlists.push(newPlaylist);
     commit();
+}
+
+export function getDefaultPlaylistFilter(): PlaylistEntry | undefined {
+    for (const playlist of config.playlists) {
+        if (playlist.isTemplateDefault) {
+            return playlist;
+        }
+    }
+    return undefined;
 }
 
 export function editPlaylist(
@@ -980,6 +1003,9 @@ export function editPlaylist(
 
     for (const playlist of config.playlists) {
         renamePlaylistInFilters(playlist.filters, oldPlaylistName, newPlaylist.name);
+        if (newPlaylist.isTemplateDefault) {
+            playlist.isTemplateDefault = false;
+        }
     }
 
     config.playlists[playlistIndex] = newPlaylist;

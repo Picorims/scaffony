@@ -8,7 +8,7 @@
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
 
-    import { getCategoryByName, getCategoryIcon, getConfig, getFilteredEntries, getTagCategories, getTagCategory, getTagCompletionRatio, type CategoryEntry, type Filter, type TagEntry } from "$lib/user_data.svelte";
+    import { getCategoryByName, getCategoryIcon, getConfig, getDefaultPlaylistFilter, getFilteredEntries, getTagCategories, getTagCategory, getTagCompletionRatio, type CategoryEntry, type Filter, type TagEntry } from "$lib/user_data.svelte";
     import { Funnel } from "@lucide/svelte";
     import IconButton from "../atoms/IconButton.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
@@ -20,6 +20,7 @@
     import FilterPreview from "../atoms/FilterPreview.svelte";
     import TagOptions from "../atoms/TagOptions.svelte";
     import FilterTemplates from "../molecules/FilterTemplates.svelte";
+    import { onMount } from "svelte";
 
     let filtersDialog = $state(document.createElement("dialog"));
     let filter: Filter[] = $state([]);
@@ -75,6 +76,14 @@
 
         return finalArray;
     }
+
+    onMount(() => {
+        let defaultPlaylistFilter = getDefaultPlaylistFilter();
+        if (defaultPlaylistFilter) {
+            console.log("Using default filter from " + defaultPlaylistFilter.name);
+            filter = [...defaultPlaylistFilter.filters];
+        }
+    });
 </script>
 
 <div class="container">

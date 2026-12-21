@@ -32,6 +32,7 @@
                 lucideIcon: getRandomIcon(),
                 filters: [],
                 PinAsFilterTemplate: false,
+                isTemplateDefault: false,
             };
             dialogMode = "add";
             dialog.showModal();
@@ -113,6 +114,10 @@
             Use as filter template:
             <input id="playlist-dialog-use-as-template" type="checkbox" checked={editedPlaylist.PinAsFilterTemplate} />
         </label>
+        <label class="modal-field">
+            Is default filter:
+            <input id="playlist-dialog-is-template-default" type="checkbox" checked={editedPlaylist.isTemplateDefault} />
+        </label>
 
         <Filters selectId="filters-select" mutableFiltersList={editedPlaylist.filters} editedPlaylist={editedPlaylist.name} />
     {/if}
@@ -128,6 +133,7 @@
             const colorInput = document.getElementById("playlist-dialog-color") as HTMLInputElement
             const iconInput = document.getElementById("playlist-dialog-icon") as HTMLInputElement;
             const useAsTemplateInput = document.getElementById("playlist-dialog-use-as-template") as HTMLInputElement;
+            const isTemplateDefaultInput = document.getElementById("playlist-dialog-is-template-default") as HTMLInputElement;
 
             if (oldName !== undefined) {
                 const newPlaylist: PlaylistEntry = {
@@ -136,6 +142,7 @@
                     lucideIcon: iconInput.value,
                     filters: editedPlaylist?.filters ?? [],
                     PinAsFilterTemplate: useAsTemplateInput.checked,
+                    isTemplateDefault: isTemplateDefaultInput.checked,
                 };
                 if (dialogMode === "add") {
                     addPlaylist(newPlaylist);

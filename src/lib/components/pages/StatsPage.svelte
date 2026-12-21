@@ -11,6 +11,7 @@
         getCategoryIcon,
         getCategoryTags,
         getConfig,
+        getDefaultPlaylistFilter,
         getFilteredEntries,
         getTag,
         getTagCategories,
@@ -70,6 +71,13 @@
             Chart.defaults.plugins.datalabels.anchor = "end";
             Chart.defaults.plugins.datalabels.align = "end";
         }
+
+        let defaultPlaylistFilter = getDefaultPlaylistFilter();
+        if (defaultPlaylistFilter) {
+            console.log("Using default filter from " + defaultPlaylistFilter.name);
+            filter = [...defaultPlaylistFilter.filters];
+        }
+
         createCharts();
     });
 
