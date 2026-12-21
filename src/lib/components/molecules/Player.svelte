@@ -42,6 +42,7 @@
         getWaitListSize,
         onRequestPlay,
         onWaitListUpdated,
+        removeOnWaitListUpdated,
     } from "$lib/playback";
     import { platform } from "@tauri-apps/plugin-os";
     import { readFile } from "@tauri-apps/plugin-fs";
@@ -84,6 +85,7 @@
 
     let currentTimeDisplay = $state("00 : 00");
     let durationDisplay = $state("00 : 00");
+    let waitListLengthDisplay = $state(getWaitListSize());
 
 
     $effect(() => {
@@ -280,6 +282,10 @@
         editTagsDialog.close();
     }
 
+    function updateWaitListSizeDisplay() {
+        waitListLengthDisplay = getWaitListSize();
+    }
+
     onMount(() => {
         activeTrack = getCurrentWaitListEntry();
         const unsubscribePlay = onRequestPlay(() => {
@@ -296,7 +302,9 @@
         if (isAndroid) {
             extraButtonsVisible = false;
         }
+        onWaitListUpdated(updateWaitListSizeDisplay);
         return () => {
+            removeOnWaitListUpdated(updateWaitListSizeDisplay);
             unsubscribePlay();
             unsubscribeWaitList();
         };
@@ -367,11 +375,13 @@
     <div class="controls-middle">
         <div class="controls-m-buttons">
             {#key activeTrack}
-                {#if getWaitListSize() > 0}
-                    <span class="waitlist-pos">{getWaitListPosition()} / {getWaitListSize()}</span>
-                {:else}
-                    <span class="waitlist-pos">- / -</span>
-                {/if}
+                {#key waitListLengthDisplay}
+                    {#if getWaitListSize() > 0}
+                        <span class="waitlist-pos">{getWaitListPosition()} / {getWaitListSize()}</span>
+                    {:else}
+                        <span class="waitlist-pos">- / -</span>
+                    {/if}
+                {/key}
             {/key}
 
             <div class="gap"></div>

@@ -21,6 +21,13 @@ export function setWaitList(list: LibraryEntry[]) {
     console.log(`Wait list set with ${list.length} entries.`);
 }
 
+export function addToWaitList(track: LibraryEntry) {
+    waitList.push(track);
+    updateDataWaitList();
+    waitListUpdated();
+    console.log(`Track ${track.name} added to wait list.`);
+}
+
 export function setWaitListFromData() {
     console.log(`Setting Wait list from data... (${waitList.length} entries)`);
     const config = getConfig();
@@ -55,6 +62,13 @@ export function onWaitListUpdated(handler: () => void) {
     return () => {
         waitListUpdatedHandlers = waitListUpdatedHandlers.filter(h => h !== handler);
     };
+}
+
+export function removeOnWaitListUpdated(handler: () => void) {
+    const index = waitListUpdatedHandlers.indexOf(handler);
+    if (index > -1) {
+        waitListUpdatedHandlers.splice(index, 1);
+    }
 }
 
 function waitListUpdated() {

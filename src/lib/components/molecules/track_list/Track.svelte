@@ -19,12 +19,12 @@
         setTagState,
         type LibraryEntry,
     } from "$lib/user_data.svelte";
-    import { Disc3, Info, Play } from "@lucide/svelte";
+    import { Disc3, Info, ListPlus, Play } from "@lucide/svelte";
     import Tag from "$lib/components/atoms/Tag.svelte";
     import { convertFileSrc } from "@tauri-apps/api/core";
     import { getMetadata, type Metadata } from "$lib/metadata";
     import { onDestroy } from "svelte";
-    import { requestPlay, setWaitList } from "$lib/playback";
+    import { addToWaitList, requestPlay, setWaitList } from "$lib/playback";
     import { join } from "@tauri-apps/api/path";
     import ShrunkTagsByCategory from "../ShrunkTagsByCategory.svelte";
     import Modal from "$lib/components/atoms/Modal.svelte";
@@ -88,6 +88,9 @@
     function play() {
         setWaitList([entry]);
         requestPlay();
+    }
+    function queue() {
+        addToWaitList(entry);
     }
 
     function about() {
@@ -173,6 +176,9 @@
                 {#if !notPlayable && !entry.virtual}
                     <IconButton onClick={play}>
                         <Play />
+                    </IconButton>
+                    <IconButton onClick={queue}>
+                        <ListPlus />
                     </IconButton>
                 {/if}
                 <IconButton onClick={about}>

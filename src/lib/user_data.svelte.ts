@@ -1070,6 +1070,9 @@ export async function writeData(): Promise<boolean> {
         return false;
     }
 
+    console.log("writing data...");
+    console.trace();
+
     const file = await open(await path.join(libraryPath, DATA_FILE_NAME), {
         write: true,
         create: true,
