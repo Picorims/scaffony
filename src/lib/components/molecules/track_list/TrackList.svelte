@@ -28,7 +28,7 @@
 
     type SortingOption = "by_missing_tag" | "by_name" | "by_artist" | "by_year" | "by_album" | "no_sort";
 
-    const { tracks, mode = "playback", classifyFilter, notPlayable, showIndex }: Props = $props();
+    const { tracks, mode = "playback", classifyFilter, notPlayable = false, showIndex }: Props = $props();
     let sortingOption: SortingOption = $state("no_sort");
     let filterDialog = $state(document.createElement("dialog"));
     let filters: Filter[] = $state([]);
@@ -83,12 +83,14 @@
 
 <div class="container">
     <div class="track-list-header">
-        <IconButton onClick={playAll}>
-            <ListVideo />
-        </IconButton>
-        <IconButton onClick={playRandom}>
-            <Shuffle />
-        </IconButton>
+        {#if !notPlayable}
+            <IconButton onClick={playAll}>
+                <ListVideo />
+            </IconButton>
+            <IconButton onClick={playRandom}>
+                <Shuffle />
+            </IconButton>
+        {/if}
         <IconButton onClick={() => filterDialog.showModal()}>
             <Funnel />
         </IconButton>
