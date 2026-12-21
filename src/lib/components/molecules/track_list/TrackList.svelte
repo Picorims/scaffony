@@ -178,7 +178,7 @@
     }
     @media screen and (width <= 640px) {
         div.track-list {
-            grid-template-columns: 3.25rem repeat(3, 1fr) 5rem;
+            grid-template-columns: 3.25rem repeat(3, 1fr) 5.5rem;
         }
         div.track-list.classify {
             grid-template-columns: 3rem 1fr 0.5fr 1.5fr 5rem;

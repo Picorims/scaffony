@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { platform } from '@tauri-apps/plugin-os';
 	/*
     Copyright (c) 2025 Charly Schmidt aka Picorims (picorims.contact@gmail.com), all rights reserved.
     
@@ -45,6 +46,8 @@
 			onToggle(toggled);
 		}
 	}
+
+	const isAndroid = platform() === "android";
 </script>
 
 <button
@@ -57,6 +60,7 @@
 	class:toggled={togglable && toggled}
 	class:filled
 	class:no-shrink={noShrink}
+	class:is-android={isAndroid}
 >
 	{@render children?.()}
 </button>
@@ -96,6 +100,11 @@
 	}
 	button.icon-button.warning {
 		--icon-btn-dominant-color: var(--warning);
+	}
+
+	button.icon-button.is-android {
+		width: 1.75rem;
+		height: 1.75rem;
 	}
 
 	/* @media screen and (width <= 600px) {
