@@ -24,6 +24,7 @@
 
     let filtersDialog = $state(document.createElement("dialog"));
     let filter: Filter[] = $state([]);
+    let filterKey: string = $state("");
     let categoryFilter = $state("");
     let tagFilter = $state("");
     let filteredTracks = $derived(getFilteredEntries(getConfig().library, filter));
@@ -33,7 +34,7 @@
         const tags = [...getConfig().tags];
         const completionRatios: Record<string, number> = {};
         for (const tag of tags) {
-            completionRatios[tag.name] = getTagCompletionRatio(tag.name, filteredTracks);
+            completionRatios[tag.name] = getTagCompletionRatio(tag.name, filteredTracks, filterKey);
         }
         tags.sort((a, b) => completionRatios[a.name] - completionRatios[b.name]);
         const finalArray: [TagEntry, number][] = [];
@@ -82,6 +83,7 @@
         if (defaultPlaylistFilter) {
             console.log("Using default filter from " + defaultPlaylistFilter.name);
             filter = [...defaultPlaylistFilter.filters];
+            filterKey = defaultPlaylistFilter.name;
         }
     });
 </script>
@@ -137,7 +139,10 @@
     <Filters selectId="classify-filter-select" mutableFiltersList={filter} />
 
     {#snippet buttons()}
-        <Button variant="primary" text="OK" onclick={() => filtersDialog.close()} />
+        <Button variant="primary" text="OK" onclick={() => {
+            filterKey = crypto.randomUUID();
+            filtersDialog.close()
+        }} />
         <Button variant="secondary" text="Clear" onclick={() => filter = []} />
     {/snippet}
 </Modal>

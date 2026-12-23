@@ -17,6 +17,7 @@
         getTagCategories,
         getTagCategory,
         getTagTotalMissingCount,
+        getTrackTags,
         type Filter,
     } from "$lib/user_data.svelte";
 
@@ -46,11 +47,12 @@
     let filterDialog = $state(document.createElement("dialog"));
     let sourceTracks = $state(getConfig().library);
     let filter: Filter[] = $state([]);
+    let filterKey: string = $state("");
     let tracks = $derived(getFilteredEntries(sourceTracks, filter));
-    let tracksSorted = $derived([...tracks].sort((a, b) => Object.keys(a.tags).length - Object.keys(b.tags).length))
+    let tracksSorted = $derived([...tracks].sort((a, b) => getTrackTags(a).length - getTrackTags(b).length));
     let tagsCount = $derived(getConfig().tags.length);
     let totalMissingCount = $derived(tracks.reduce<number>((acc, v) => acc + (tagsCount - Object.keys(v.tags).length), 0));
-    let tagsSortedByMissing = $derived([...getConfig().tags].sort((a, b) => getTagTotalMissingCount(b.name, tracks) - getTagTotalMissingCount(a.name, tracks)));
+    let tagsSortedByMissing = $derived([...getConfig().tags].sort((a, b) => getTagTotalMissingCount(b.name, tracks, filterKey) - getTagTotalMissingCount(a.name, tracks, filterKey)));
 
     onMount(() => {
         Chart.register(ChartDataLabels);
@@ -76,6 +78,7 @@
         if (defaultPlaylistFilter) {
             console.log("Using default filter from " + defaultPlaylistFilter.name);
             filter = [...defaultPlaylistFilter.filters];
+            filterKey = defaultPlaylistFilter.name;
         }
 
         createCharts();
@@ -388,6 +391,7 @@
 
     function applyFilter() {
         filterDialog.close();
+        filterKey = crypto.randomUUID();
         clearCharts();
         createCharts();
     }
@@ -474,7 +478,7 @@
         <span class="completion-title total-title"><strong>Split</strong></span>
         <div class="missing-tags-split">
             {#each tagsSortedByMissing as tag}
-                {@const missingCount = getTagTotalMissingCount(tag.name, tracks)}
+                {@const missingCount = getTagTotalMissingCount(tag.name, tracks, filterKey)}
                 {@const anchor = tag.name.replaceAll("_","-").replace(":","-")}
                 {@const scaling = platform() === "android" ? 1000 : 150}
                 <div class="tag-split" style={`anchor-name: --${anchor}`} style:--color={tag.colorHex} style:--width={missingCount / totalMissingCount * scaling + "%"}>

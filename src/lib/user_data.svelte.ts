@@ -317,6 +317,8 @@ const DEFAULT_CONFIG: IConfig = {
 };
 
 let config = $state<IConfig>(DEFAULT_CONFIG);
+let trackTagsCache: Map<string, string[]> = new Map();
+let tagTotalMissingCountCache: Map<string, Record<string, number>> = new Map();
 let logs: [string, string][] = [];
 
 onConsoleLog((type, message) => {
@@ -386,10 +388,9 @@ export function getActiveTagKeysWithCategorySeparators(entry: LibraryEntry) {
     }, [])
 }
 
-export function getTagCompletionRatio(tagName: string, base: LibraryEntry[]): number {
-    const missingCount = getTagTotalMissingCount(tagName, base);
+export function getTagCompletionRatio(tagName: string, base: LibraryEntry[], key: string): number {
     let total = base.length;
-    return 1.0 - getTagTotalMissingCount(tagName, base) / total;
+    return 1.0 - getTagTotalMissingCount(tagName, base, key) / total;
 }
 
 export function getMissingTagsCountForCategory(track: LibraryEntry, category: string) {
@@ -403,14 +404,21 @@ export function getMissingTagsCountForCategory(track: LibraryEntry, category: st
     return count;
 }
 
-export function getTagTotalMissingCount(tagName: string, base: LibraryEntry[]) {
-    let count = 0;
-    for (const track of base) {
-        if (track.tags[tagName] === undefined) {
-            count += 1;
-        }
+export function getTagTotalMissingCount(tagName: string, base: LibraryEntry[], key: string) {
+    if (!tagTotalMissingCountCache.has(key)) {
+        tagTotalMissingCountCache.set(key, {});
     }
-    return count;
+    const cacheDict = tagTotalMissingCountCache.get(key)!;
+    if (cacheDict[tagName] === undefined) {
+        let count = 0;
+        for (const track of base) {
+            if (track.tags[tagName] === undefined) {
+                count += 1;
+            }
+        }
+        cacheDict[tagName] = count;
+    }
+    return cacheDict[tagName];
 }
 
 export function getPlaylist(playlistName: string): PlaylistEntry | null {
@@ -632,6 +640,12 @@ export function setTagState(entry: LibraryEntry, tagName: string, state: "yes" |
             }
         }
     }
+    trackTagsCache.delete(entry.uuid);
+    tagTotalMissingCountCache.forEach((dict) => {
+        if (dict[tagName] !== undefined) {
+            delete dict[tagName];
+        }
+    });
     sortTagsOnLibraryEntries();
     writeData();
 }
@@ -898,11 +912,13 @@ export function editTag(oldTagName: string, newTag: TagEntry) {
             const value = entry.tags[oldTagName];
             delete entry.tags[oldTagName];
             entry.tags[newTag.name] = value;
+            trackTagsCache.delete(entry.uuid);
         }
     }
     for (const playlist of config.playlists) {
         renameTagInFilters(playlist.filters, oldTagName, newTag.name);
     }
+    tagTotalMissingCountCache = new Map();
     sortTags();
     commit();
 }
@@ -915,6 +931,8 @@ export function deleteTag(tagName: string) {
             delete entry.tags[tagName];
         }
     }
+    trackTagsCache = new Map();
+    tagTotalMissingCountCache = new Map();
     sortTags();
     commit();
 }
@@ -1077,6 +1095,17 @@ export function clearTrackEnd(track: LibraryEntry) {
         delete track.audio;
     }
     commit();
+}
+
+export function getTrackTags(track: LibraryEntry) {
+    const cacheValue = trackTagsCache.get(track.uuid);
+    if (cacheValue === undefined) {
+        const newValue = Object.keys(track.tags);
+        trackTagsCache.set(track.uuid, newValue);
+        return newValue;
+    } else {
+        return cacheValue;
+    }
 }
 
 
