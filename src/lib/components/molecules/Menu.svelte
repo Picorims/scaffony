@@ -63,6 +63,7 @@
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
         transition: 0.5s var(--menu-bezier);
         transition-behavior: allow-discrete;
+        overflow-y: auto;
 
         &.hidden {
             margin-left: calc(-1 * var(--width));
