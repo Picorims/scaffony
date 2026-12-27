@@ -691,6 +691,8 @@
         position: sticky;
         top: 0;
         height: min-content;
+        max-height: calc(100cqh - 9rem);
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
