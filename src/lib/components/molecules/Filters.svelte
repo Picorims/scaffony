@@ -25,6 +25,7 @@
 
     const {selectId, mutableFiltersList, editedPlaylist}: Props = $props();
 
+    // FIXME: "any" groups impossible to edit after closing the menu.
 </script>
 
 <FilterPreview filter={mutableFiltersList} indent />
@@ -84,6 +85,9 @@
 
             <Button variant="secondary" text="Add Filter" onclick={() => {
                 const select = document.querySelector(`#${selectId}`) as HTMLSelectElement;
+                if (select === null) {
+                    throw new Error(`Select #${selectId} is null when it should not be.`);
+                }
                 const selectedValue = select.value;
                 if (selectedValue) {
                     const typedSelectedValue = selectedValue as Filter["type"];
@@ -120,8 +124,13 @@
                             throw new Error("Unknown filter type: " + typedSelectedValue);
                     }
                     if (newFilter) {
+                        console.log("Adding ", newFilter, "to", JSON.stringify(mutableFiltersList));
                         mutableFiltersList.push(newFilter);
+                    } else {
+                        throw new Error("No new filter assigned.");
                     }
+                } else {
+                    console.log("Ignoring absent selected value for adding filter:", selectedValue);
                 }
             }} />
         </div>
