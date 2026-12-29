@@ -25,11 +25,12 @@
         classifyFilter?: string;
         notPlayable?: boolean;
         showIndex ?: boolean;
+        noDefaultFilter?: boolean;
     }
 
     type SortingOption = "by_missing_tag" | "by_name" | "by_artist" | "by_year" | "by_album" | "no_sort";
 
-    const { tracks, mode = "playback", classifyFilter, notPlayable = false, showIndex }: Props = $props();
+    const { tracks, mode = "playback", classifyFilter, notPlayable = false, showIndex, noDefaultFilter = false }: Props = $props();
     let sortingOption: SortingOption = $state("no_sort");
     let filterDialog = $state(document.createElement("dialog"));
     let filters: Filter[] = $state([]);
@@ -70,10 +71,12 @@
     }
 
     onMount(() => {
-        let defaultPlaylistFilter = getDefaultPlaylistFilter();
-        if (defaultPlaylistFilter) {
-            console.log("Using default filter from " + defaultPlaylistFilter.name);
-            filters = [...defaultPlaylistFilter.filters];
+        if (!noDefaultFilter) {
+            let defaultPlaylistFilter = getDefaultPlaylistFilter();
+            if (defaultPlaylistFilter) {
+                console.log("Using default filter from " + defaultPlaylistFilter.name);
+                filters = [...defaultPlaylistFilter.filters];
+            }
         }
     });
 

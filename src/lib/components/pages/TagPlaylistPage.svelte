@@ -41,7 +41,7 @@
         {#if getTag(name) === null}
             <p>No tag found with the name "{name}".</p>
         {:else}
-            <TrackList tracks={getTagLibraryEntries(name)} />
+            <TrackList tracks={getTagLibraryEntries(name)} noDefaultFilter />
         {/if}
     {/if}
 
@@ -49,7 +49,7 @@
         {#if getPlaylist(name) === null}
             <p>No playlist found with the name "{name}".</p>
         {:else}
-            <TrackList tracks={getPlaylistLibraryEntries(name)} />
+            <TrackList tracks={getPlaylistLibraryEntries(name)} noDefaultFilter />
         {/if}
     {/if}
 </div>
