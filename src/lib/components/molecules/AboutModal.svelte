@@ -82,7 +82,7 @@
                     />
             {/await}
         {/if}
-        <div>
+        <div class="metadata-column">
             {#await metadataPromise}
                 <span>Loading...</span>
             {:then metadata}
@@ -99,6 +99,8 @@
                     {@render metadataRow("Year", metadata?.year)}
                     {@render metadataRow("Genre", metadata?.genre)}
                     {@render metadataRow("Comment", metadata?.comment)}
+                    {@render metadataRow("Available formats", entry.extensions.map(v => v.replace(".", "").toUpperCase()).join(", "))}
+                    {@render metadataRow("Path", entry.path)}
                 </div>
             {/await}
         </div>
@@ -128,6 +130,9 @@
         margin-top: 1rem;
         display: flex;
         gap: 1.5rem;
+        width: max-content;
+        max-width: 100%;
+        overflow: hidden;
     }
     img.cover-big {
         flex: 0 0 auto;
@@ -146,10 +151,15 @@
         padding-bottom: 0.5rem;
         border-bottom: 1px solid var(--background-lighter-3);
     }
+    div.metadata-column {
+        flex: 1 1 auto;
+    }
     div.about-meta-list {
         display: grid;
         grid-template-columns: min-content 1fr;
         gap: 0.5rem;
+        word-break: break-word;
+        text-wrap-style: pretty;
 
         & span:nth-child(odd) {
             /* label */
