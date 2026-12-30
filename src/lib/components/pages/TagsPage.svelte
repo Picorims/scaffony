@@ -29,6 +29,7 @@
     import { appState, navigateTo } from "$lib/app_state.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
     import { fromKebabToPascalCase, hourMinutesLetters } from "$lib/string";
+    import IconPicker from "../atoms/IconPicker.svelte";
 
     let categories = $state<string[]>([]);
     let tags = $state<TagEntry[]>([]);
@@ -178,6 +179,7 @@
             value={editedTag?.lucideIcon ?? getRandomIcon()}
             list="tag-dialog-icons-list"
         />
+        <IconPicker onPicked={(icon) => {if (editedTag) editedTag.lucideIcon = icon} } />
     </label>
 
     {#snippet buttons()}

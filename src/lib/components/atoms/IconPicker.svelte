@@ -28,8 +28,7 @@
     }
 
     const fuse = new Fuse(Object.keys(LUCIDE_DB).map(k => ({name: k, ...LUCIDE_DB[k]})), {
-      keys: ["tags", "categories"],
-      ignoreLocation: true,
+      keys: ["name", "tags", "categories"],
       threshold: 0.5,
     });
 
