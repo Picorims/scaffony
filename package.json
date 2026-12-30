@@ -23,7 +23,7 @@
   },
   "license": "MPL-2.0",
   "dependencies": {
-    "@lucide/svelte": "^1.96.0",
+    "@lucide/svelte": "^1.97.0",
     "@tauri-apps/api": "^2.12",
     "@tauri-apps/plugin-dialog": "^2.9",
     "@tauri-apps/plugin-fs": "^2.8",
