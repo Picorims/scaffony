@@ -9,6 +9,7 @@
 
     import { fromKebabToPascalCase } from "$lib/string";
     import { getPlaylist, getPlaylistLibraryEntries, getTag, getTagLibraryEntries } from "$lib/user_data.svelte";
+    import FilterPreview from "../atoms/FilterPreview.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
     import Tag from "../atoms/Tag.svelte";
     import TrackList from "../molecules/track_list/TrackList.svelte";
@@ -28,6 +29,7 @@
                 <LucideIcon name={fromKebabToPascalCase(getPlaylist(name)?.lucideIcon ?? "disc-3")} size={48} />
             </div>
             <h2>Playlist - {name}</h2>
+            <FilterPreview filter={getPlaylist(name)?.filters ?? []} indent />
         {:else if type === "tag"}
             <h2 class="tag-header">Tag</h2>
             {@const tagEntry = getTag(name)}

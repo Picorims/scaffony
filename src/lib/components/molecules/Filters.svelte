@@ -28,7 +28,7 @@
     // FIXME: "any" groups impossible to edit after closing the menu.
 </script>
 
-<FilterPreview filter={mutableFiltersList} indent />
+<FilterPreview filter={mutableFiltersList} indent open />
 {@render filters(selectId, mutableFiltersList, true)}
 
 <datalist id="tag-categories-list">

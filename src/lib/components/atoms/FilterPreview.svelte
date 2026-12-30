@@ -26,12 +26,13 @@
     interface Props {
         filter: Filter[];
         indent?: boolean;
+        open?: boolean;
     }
 
-    const { filter, indent = false }: Props = $props();
+    const { filter, indent = false, open = false }: Props = $props();
 </script>
 
-<details open={indent}>
+<details {open}>
     <summary>Filter</summary>
     {@render filterToStylizedString({
         type: "all",
