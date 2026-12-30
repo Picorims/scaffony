@@ -14,6 +14,7 @@
     import { commit, getConfig, getPlaylist, hasPlaylist } from "$lib/user_data.svelte";
     import LucideIcon from "../atoms/LucideIcon.svelte";
     import { fromKebabToPascalCase } from "$lib/string";
+    import FilterPreview from "../atoms/FilterPreview.svelte";
 
     function setValueOf(key: string, value: string) {
         getConfig().mcLink.playlistBindings[key] = value;
@@ -33,9 +34,10 @@
     <TagSelect defaultValue={valueOf(key)} nullable {label} onchange={(v) => setValueOf(key, v)} />
 {/snippet} -->
 {#snippet playlistPick(label: string, key: string)}
+    {@const playlistName = getConfig().mcLink.playlistBindings[key]}
     <label>
         {label}:
-        <select defaultValue={getConfig().mcLink.playlistBindings[key]} onchange={(e) => setValueOf(key, e.currentTarget.value)}>
+        <select defaultValue={playlistName} onchange={(e) => setValueOf(key, e.currentTarget.value)}>
             <option value="">--None--</option>
             {#each getConfig().playlists as playlist}
                 <option value={playlist.name}>
@@ -44,8 +46,10 @@
                 </option>
             {/each}
         </select>
-        {#if hasPlaylist(getConfig().mcLink.playlistBindings[key])}
-            <LucideIcon name={fromKebabToPascalCase(getPlaylist(getConfig().mcLink.playlistBindings[key])!.lucideIcon)} class="tag-categ-icon" style={`--color: ${getPlaylist(getConfig().mcLink.playlistBindings[key])?.colorHex ?? ""}`} />
+        {#if hasPlaylist(playlistName)}
+            {@const playlist = getPlaylist(playlistName)}
+            <LucideIcon name={fromKebabToPascalCase(playlist!.lucideIcon)} class="tag-categ-icon" style={`--color: ${playlist?.colorHex ?? ""}`} />
+            <FilterPreview filter={playlist?.filters ?? []} indent />
         {/if}
     </label>
 {/snippet}
