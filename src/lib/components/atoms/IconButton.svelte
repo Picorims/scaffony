@@ -24,6 +24,7 @@
 		 * Disable button shrink on mobile view
 		 */
 		noShrink?: boolean;
+		large?: boolean;
 	}
 
 	let {
@@ -37,6 +38,7 @@
 		filled = false,
 		className = "",
 		noShrink = false,
+		large = false
 	}: Props = $props();
 
 	function handleClick() {
@@ -61,6 +63,7 @@
 	class:filled
 	class:no-shrink={noShrink}
 	class:is-android={isAndroid}
+	class:large
 >
 	{@render children?.()}
 </button>
@@ -81,6 +84,11 @@
 		&.filled :global(svg) {
 			fill: #ffffff;
 			stroke-width: 1px;
+		}
+
+		&.large {
+			width: 2rem;
+			height: 2rem;
 		}
 	}
 	button.icon-button.primary {

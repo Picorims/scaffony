@@ -17,6 +17,7 @@
     import { fromKebabToPascalCase, hourMinutesLetters } from "$lib/string";
     import { navigateTo } from "$lib/app_state.svelte";
     import Filters from "../molecules/Filters.svelte";
+    import IconPicker from "../atoms/IconPicker.svelte";
 
     let dialog = $state<HTMLDialogElement>(document.createElement('dialog'));
     let dialogMode = $state<"add" | "edit">("add");
@@ -102,6 +103,7 @@
         <label class="modal-field">
             Icon:
             <input id="playlist-dialog-icon" type="text" value={editedPlaylist.lucideIcon ?? getRandomIcon()} list="playlist-dialog-icons-list" />
+            <IconPicker onPicked={(icon) => {if (editedPlaylist) editedPlaylist.lucideIcon = icon}} />
         </label>
         
         <datalist id="playlist-dialog-icons-list">
