@@ -7,7 +7,7 @@
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
     
-    export type PageType = "library" | "playlists" | "tags" | "classify" | "tag" | "playlist" | "waitlist" | "stats" | "logs" | "home";
+    export type PageType = "library" | "playlists" | "tags" | "classify" | "tag" | "playlist" | "waitlist" | "stats" | "logs" | "home" | "mc_link";
 </script>
 
 <script lang="ts">
@@ -18,6 +18,7 @@
 
     import LibraryPage from "../pages/LibraryPage.svelte";
     import LogsPage from "../pages/LogsPage.svelte";
+    import MCLinkPage from "../pages/MCLinkPage.svelte";
     import PlaylistsPage from "../pages/PlaylistsPage.svelte";
     import StatsPage from "../pages/StatsPage.svelte";
     import TagPlaylistPage from "../pages/TagPlaylistPage.svelte";
@@ -52,6 +53,8 @@
         <StatsPage />
     {:else if activePage === "logs" }
         <LogsPage />
+    {:else if activePage === "mc_link" }
+        <MCLinkPage />
     {/if}
 </div>
 

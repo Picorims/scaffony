@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ChartNoAxesCombined, Home, House, Icon, LibraryBig, ListMusic, ListOrdered, ScrollText, Shapes, Tags } from "@lucide/svelte";
+    import { ChartNoAxesCombined, Home, House, Icon, LibraryBig, ListMusic, ListOrdered, PanelTopDashed, ScrollText, Shapes, Tags } from "@lucide/svelte";
     import MenuEntry from "../atoms/MenuEntry.svelte";
     import type { PageType } from "./Page.svelte";
     import { appState, navigateTo } from "$lib/app_state.svelte";
@@ -36,6 +36,9 @@
         { text: "Stats", Icon: ChartNoAxesCombined, page: "stats" },
         { text: "Logs", Icon: ScrollText, page: "logs" },
     ];
+    if (platform() !== "android") {
+        entries.push({text: "MC Link", Icon: PanelTopDashed, page: "mc_link"});
+    }
 </script>
 
 <nav class:hidden = {!appState.menuVisible}>

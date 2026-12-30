@@ -186,6 +186,11 @@ export interface IConfig {
          */
         currentList: string[]
         position: number
+    };
+    mcLink: {
+        menuDelayS: number;
+        worldDelayS: number;
+        tagBindings: Record<string, string>;
     }
 }
 
@@ -313,6 +318,11 @@ const DEFAULT_CONFIG: IConfig = {
     waitList: {
         currentList: [],
         position: 0
+    },
+    mcLink: {
+        menuDelayS: 0,
+        worldDelayS: 0,
+        tagBindings: {}
     }
 };
 
@@ -868,6 +878,9 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
         if (playlist.isTemplateDefault === undefined) {
             playlist.isTemplateDefault = false;
         }
+    }
+    if (!data.mcLink) {
+        data.mcLink = {tagBindings: {}, menuDelayS: 0, worldDelayS: 0};
     }
     return data;
 }
