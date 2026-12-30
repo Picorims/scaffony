@@ -190,7 +190,7 @@ export interface IConfig {
     mcLink: {
         menuDelayS: number;
         worldDelayS: number;
-        tagBindings: Record<string, string>;
+        playlistBindings: Record<string, string>;
     }
 }
 
@@ -322,7 +322,7 @@ const DEFAULT_CONFIG: IConfig = {
     mcLink: {
         menuDelayS: 0,
         worldDelayS: 0,
-        tagBindings: {}
+        playlistBindings: {}
     }
 };
 
@@ -880,7 +880,7 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
         }
     }
     if (!data.mcLink) {
-        data.mcLink = {tagBindings: {}, menuDelayS: 0, worldDelayS: 0};
+        data.mcLink = {playlistBindings: {}, menuDelayS: 0, worldDelayS: 0};
     }
     return data;
 }

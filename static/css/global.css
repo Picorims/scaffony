@@ -208,6 +208,15 @@ fieldset {
     border-radius: 4px;
     padding: 1em;
     background-color: var(--background-lighter-1);
+
+    & > fieldset {
+        background-color: var(--background-lighter-2);
+        border-color: var(--background-lighter-3);
+
+        & select {
+            background-color: var(--background-lighter-1);
+        }
+    }
 }
 progress {
     appearance: none;
