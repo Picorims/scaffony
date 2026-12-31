@@ -160,6 +160,7 @@
             </span>
         </p>
     {/each}
+    <hr>
     {#each tagRatios as [tag, ratio] (tag.name)}
         <p class="tag-and-percent">
             <span class="category-icon">
@@ -224,17 +225,28 @@
         &.full-size {
             max-height: initial;
         }
+
+        & > hr {
+            width: 100%;
+            height: 0;
+            border: none;
+            border-bottom: 1px solid var(--background-lighter-4);
+            grid-column: 1 / -1;
+            margin: 1rem 0;
+        }
     }
 
     span.category-icon > :global(svg) {
         width: 1.5rem;
         height: 1.5rem;
-        stroke: var(--text-darker-4)
+        stroke: var(--text-darker-4);
+        vertical-align: middle;
     }
 
     p.tag-and-percent {
         display: inline-flex;
         align-items: center;
+        margin: 0.1rem;
         margin-right: 3rem;
         gap: 0.35rem;
     }
