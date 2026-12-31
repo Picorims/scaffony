@@ -184,7 +184,7 @@
         width: 500%;
         height: 500%;
         top: -50%;
-        right: 70%;
+        right: 100%;
         z-index: -1;
         transform: rotate(20deg);
     }
