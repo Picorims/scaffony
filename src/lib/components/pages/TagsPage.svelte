@@ -20,7 +20,7 @@
         isCategoryExclusive,
         type TagEntry,
     } from "$lib/user_data.svelte";
-    import { ListVideo, Pencil, Trash } from "@lucide/svelte";
+    import { ListVideo, Pencil, Regex, Trash } from "@lucide/svelte";
     import IconButton from "../atoms/IconButton.svelte";
     import Tag from "../atoms/Tag.svelte";
     import Modal from "../atoms/Modal.svelte";
@@ -31,12 +31,16 @@
     import { fromKebabToPascalCase, hourMinutesLetters } from "$lib/string";
     import IconPicker from "../atoms/IconPicker.svelte";
 
+    const VALID_TAG_REGEX = /[a-z]+:[a-z+]/g
+
     let categories = $state<string[]>([]);
     let tags = $state<TagEntry[]>([]);
     let dialog = $state<HTMLDialogElement>(document.createElement("dialog"));
     let dialogMode = $state<"add" | "edit">("add");
     let editedTag: TagEntry | null = $state<TagEntry | null>(null);
     let editCategories = $state(false);
+    let potentialNewTagNameForTest = $state("");
+    let validTagName = $derived(new RegExp(VALID_TAG_REGEX).test(potentialNewTagNameForTest));
 
     $effect(() => {
         categories = getTagCategories();
@@ -55,6 +59,7 @@
                     colorHex: "#000000",
                     lucideIcon: getRandomIcon(),
                 };
+                potentialNewTagNameForTest = "";
                 dialogMode = "add";
                 dialog.showModal();
             }}
@@ -119,6 +124,7 @@
                     onClick={() => {
                         // global search ISSUE_TAG_SPREAD_OPERATOR
                         editedTag = { ...tag };
+                        potentialNewTagNameForTest = tag.name;
                         dialogMode = "edit";
                         dialog.showModal();
                     }}
@@ -161,7 +167,10 @@
 >
     <label class="modal-field">
         Name:
-        <input id="tag-dialog-text" type="text" value={editedTag?.name ?? ""} />
+        <input class:error={!validTagName} id="tag-dialog-text" type="text" value={editedTag?.name ?? ""} oninput={(e) => potentialNewTagNameForTest = e.currentTarget.value} />
+        {#if !validTagName}
+            <span class="error">Invalid tag name. Must be lowercase letters with a colon ":" between the category and tag name.</span>
+        {/if}
     </label>
     <label class="modal-field">
         Color:
@@ -188,10 +197,12 @@
             text="Cancel"
             onclick={() => {
                 editedTag = null;
+                potentialNewTagNameForTest = "";
                 dialog.close();
             }}
         />
         <Button
+            disabled={!validTagName}
             variant="primary"
             text="Save"
             onclick={() => {
@@ -218,6 +229,7 @@
                     }
                 }
                 editedTag = null;
+                potentialNewTagNameForTest = "";
                 dialog.close();
             }}
         />
@@ -307,6 +319,13 @@
         flex-direction: column;
         margin-bottom: 1em;
         gap: 0.25em;
+    }
+
+    input.error {
+        border: 2px solid var(--error);
+    }
+    span.error {
+        color: oklch(from var(--error) calc(l + 0.1) c h);
     }
 
     @media screen and (width < 420px) {
