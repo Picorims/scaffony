@@ -194,7 +194,8 @@
         margin-bottom: 0.5rem;
     }
     p.fallback {
-        margin: 0 1rem;
+        margin: 1rem;
+        margin-top: 0;
         text-wrap: balance;
     }
     div.container :global(.filter-button) {
