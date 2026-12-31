@@ -40,9 +40,7 @@
     let artistsHistogramCanvas = $state(document.createElement("canvas"));
     let genresHistogramCanvas = $state(document.createElement("canvas"));
     let tracksDurationHistogramCanvas = $state(document.createElement("canvas"));
-    let tagHistogramCanvases: HTMLCanvasElement[] = $state(
-        getTagCategories().map((_v) => document.createElement("canvas")),
-    );
+    let tagHistogramCanvases: Record<string, HTMLCanvasElement | null> = $state({});
     let missingTagsHistogramCanvas = $state(document.createElement("canvas"));
     let filterDialog = $state(document.createElement("dialog"));
     let sourceTracks = $state(getConfig().library);
@@ -102,6 +100,10 @@
             Chart.defaults.font.size = 12;
         } else {
             Chart.defaults.font.size = DEFAULT_FONT_SIZE;
+        }
+
+        for (const category of getTagCategories()) {
+            tagHistogramCanvases[category] = document.querySelector(`#category-${category}-histogram`);
         }
 
         const yearHistogramData: Record<number, number> =
@@ -281,9 +283,9 @@
 
         type TagDataDict = Record<string, {yes: number, maybe: number}>;
 
-        const categories = getTagCategories()
-        for (let i = 0; i < categories.length; i++) {
-            const category = categories[i];
+        const categories = getTagCategories();
+        console.log(tagHistogramCanvases);
+        for (const category of categories) {
             const tagData = getCategoryTags(category)
                 .reduce<TagDataDict>((acc, tag) => {
                     acc[tag.name] = {yes: 0, maybe: 0};
@@ -309,7 +311,7 @@
             charts.push(
                 new Chart(
                     // "TS needs as any": https://www.chartjs.org/docs/latest/getting-started/using-from-node-js.html
-                    tagHistogramCanvases[i] as any,
+                    tagHistogramCanvases[category] as any,
                     {
                         type: "bar",
                         data: {
@@ -354,39 +356,38 @@
                     },
                 ),
             );
-
-            const missingTagHistogram: Record<number, number> = {}
-            for (i = 0; i <= tagsCount; i++) {
-                missingTagHistogram[i] = 0;
-            }
-            for (const e of tracks) {
-                const missingCount = tagsCount - Object.keys(e.tags).length;
-                missingTagHistogram[missingCount]++;
-            }
-
-            charts.push(
-                new Chart(
-                    // "TS needs as any": https://www.chartjs.org/docs/latest/getting-started/using-from-node-js.html
-                    missingTagsHistogramCanvas as any,
-                    {
-                        type: "bar",
-                        data: {
-                            labels: Object.keys(missingTagHistogram).reverse(),
-                            datasets: [
-                                {
-                                    label: "Number of tracks",
-                                    data: Object.values(missingTagHistogram).reverse(),
-                                },
-                            ],
-                        },
-                        options: {
-                            indexAxis,
-                        }
-                    },
-                ),
-            );
-
         }
+
+        const missingTagHistogram: Record<number, number> = {}
+        for (let i = 0; i <= tagsCount; i++) {
+            missingTagHistogram[i] = 0;
+        }
+        for (const e of tracks) {
+            const missingCount = tagsCount - Object.keys(e.tags).length;
+            missingTagHistogram[missingCount]++;
+        }
+
+        charts.push(
+            new Chart(
+                // "TS needs as any": https://www.chartjs.org/docs/latest/getting-started/using-from-node-js.html
+                missingTagsHistogramCanvas as any,
+                {
+                    type: "bar",
+                    data: {
+                        labels: Object.keys(missingTagHistogram).reverse(),
+                        datasets: [
+                            {
+                                label: "Number of tracks",
+                                data: Object.values(missingTagHistogram).reverse(),
+                            },
+                        ],
+                    },
+                    options: {
+                        indexAxis,
+                    }
+                },
+            ),
+        );
     }
 
     function applyFilter() {
@@ -444,7 +445,7 @@
     <details>
         <summary>Reveal</summary>
         <div class="content">
-            {#each getTagCategories() as category, i}
+            {#each getTagCategories() as category (category)}
                 <h3>
                     <LucideIcon
                         class="category-icon"
@@ -453,7 +454,7 @@
                     {category}
                 </h3>
                 <div class="chart-container tag-chart">
-                    <canvas bind:this={tagHistogramCanvases[i]} id="genres-histogram"></canvas>
+                    <canvas id={`category-${category}-histogram`}></canvas>
                 </div>
             {/each}
         </div>
