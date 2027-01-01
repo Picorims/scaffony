@@ -30,6 +30,7 @@ import Fuse from "fuse.js";
 
 const LIBRARY_PATH_FILE_NAME = "scaffony_current_library.txt";
 const DATA_FILE_NAME = "scaffony_data.json";
+const WAITLIST_FILE_NAME = "scaffony_waitlist.json";
 /**
  * Sorted from worst to best.
  */
@@ -180,18 +181,19 @@ export interface IConfig {
     tags: TagEntry[];
     playlists: PlaylistEntry[];
     categories: Record<string, CategoryEntry>;
-    waitList: {
-        /**
-         * UUIDs
-         */
-        currentList: string[]
-        position: number
-    };
     mcLink: {
         menuDelayS: number;
         worldDelayS: number;
         playlistBindings: Record<string, string>;
     }
+}
+
+export interface IWaitList {
+    /**
+     * UUIDs
+     */
+    currentList: string[]
+    position: number
 }
 
 const DEFAULT_CONFIG: IConfig = {
@@ -315,10 +317,6 @@ const DEFAULT_CONFIG: IConfig = {
             icon: "",
         },
     },
-    waitList: {
-        currentList: [],
-        position: 0
-    },
     mcLink: {
         menuDelayS: 0,
         worldDelayS: 0,
@@ -327,6 +325,10 @@ const DEFAULT_CONFIG: IConfig = {
 };
 
 let config = $state<IConfig>(DEFAULT_CONFIG);
+let waitList = $state<IWaitList>({
+    currentList: [],
+    position: 0,
+});
 let trackTagsCache: Map<string, string[]> = new Map();
 let tagTotalMissingCountCache: Map<string, Record<string, number>> = new Map();
 let logs: [string, string][] = [];
@@ -348,6 +350,10 @@ export function getLogs() {
 
 export function getConfig(): IConfig {
     return config;
+}
+
+export function getWaitList(): IWaitList {
+    return waitList;
 }
 
 export function getTagCategories(): string[] {
@@ -657,12 +663,12 @@ export function setTagState(entry: LibraryEntry, tagName: string, state: "yes" |
         }
     });
     sortTagsOnLibraryEntries();
-    writeData();
+    writeConfigData();
 }
 
-export function setDataWaitList(waitList: IConfig["waitList"]) {
-    config.waitList = waitList;
-    commit();
+export function setDataWaitList(newWaitList: IWaitList) {
+    waitList = newWaitList;
+    commitWaitList();
 }
 
 
@@ -792,6 +798,24 @@ async function ensureDataFileExists(dataFilePath: string): Promise<void> {
     }
 }
 
+async function ensureWaitListFileExists(waitListFilePath: string): Promise<void> {
+    const fileExists = await exists(waitListFilePath);
+    if (!fileExists) {
+        console.info(
+            `Data file does not exist at ${waitListFilePath}, creating default wait list file...`
+        );
+        const file = await open(waitListFilePath, {
+            write: true,
+            create: true,
+        });
+        // write default wait list
+        const textContents = JSON.stringify(waitList, null, 4);
+        const buf = new TextEncoder().encode(textContents);
+        await file.write(buf);
+        await file.close();
+    }
+}
+
 /**
  * Called at initialization to load user data from disk.
  */
@@ -803,11 +827,12 @@ export async function readData(): Promise<boolean> {
         return false;
     }
 
-    const readPath = await path.join(libraryPath, DATA_FILE_NAME);
-    console.info(`Reading user data from ${readPath}...`);
+    const configReadPath = await path.join(libraryPath, DATA_FILE_NAME);
+    const waitListReadPath = await path.join(libraryPath, WAITLIST_FILE_NAME);
+    console.info(`Reading user data from ${configReadPath}...`);
     try {
-        await ensureDataFileExists(readPath);
-        const file = await open(readPath, {
+        await ensureDataFileExists(configReadPath);
+        const file = await open(configReadPath, {
             read: true,
             create: false,
         });
@@ -824,12 +849,32 @@ export async function readData(): Promise<boolean> {
             sortTags();
         } else if (textContents.length === 0) {
             // empty, write current config
-            await writeData();
-}
+            await writeConfigData();
+        }
+
+        await ensureWaitListFileExists(waitListReadPath);
+        const wlFile = await open(waitListReadPath, {
+            read: true,
+            create: false,
+        });
+    
+        const wlStat = await wlFile.stat();
+        const wlBuf = new Uint8Array(wlStat.size);
+        await wlFile.read(wlBuf);
+        const wlTextContents = new TextDecoder().decode(wlBuf);
+        await wlFile.close();
+        if (wlTextContents.length > 0) {
+            const data: IWaitList = JSON.parse(wlTextContents);
+            // TODO data validation with zod or typia or jsv
+            waitList = data;
+        } else if (textContents.length === 0) {
+            // empty, write current waitlist
+            await writeWaitListData();
+        }
 
         return true;
     } catch (error) {
-        console.error(`Error reading user data from ${readPath}:`, error);
+        console.error(`Error reading user data from ${configReadPath}:`, error);
         // if (platform() === "android") {
         alert("Error reading user data. Make sure Scaffony has the necessary file permissions (MANAGE_EXTERNAL_STORAGE).");
         // }
@@ -860,12 +905,6 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
     if (!data.categories) {
         data.categories = {};
     }
-    if (!data.waitList) {
-        data.waitList = {
-            currentList: [],
-            position: 0
-        }
-    }
     for (const category of Object.keys(data.categories)) {
         if (data.categories[category].icon === undefined) {
             data.categories[category].icon = getRandomIcon();
@@ -886,7 +925,10 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
 }
 
 export function commit() {
-    writeData();
+    writeConfigData();
+}
+export function commitWaitList() {
+    writeWaitListData();
 }
 
 export function sortTags() {
@@ -1129,16 +1171,16 @@ export function getTrackTags(track: LibraryEntry) {
 
 
 
-export async function writeData(): Promise<boolean> {
+export async function writeConfigData(): Promise<boolean> {
     const libraryPath = await getCurrentLibraryFromCache();
     if (libraryPath === null) {
         console.error(
-            "No valid library path found in cache, cannot write data."
+            "No valid library path found in cache, cannot write config data."
         );
         return false;
     }
 
-    console.log("writing data...");
+    console.log("writing config data...");
     console.trace();
 
     const file = await open(await path.join(libraryPath, DATA_FILE_NAME), {
@@ -1148,6 +1190,31 @@ export async function writeData(): Promise<boolean> {
     });
     let data: IConfig = config;
     const textContents = JSON.stringify(data, null, 4);
+    const buf = new TextEncoder().encode(textContents);
+    await file.write(buf);
+    await file.close();
+
+    return true;
+}
+
+export async function writeWaitListData(): Promise<boolean> {
+    const libraryPath = await getCurrentLibraryFromCache();
+    if (libraryPath === null) {
+        console.error(
+            "No valid library path found in cache, cannot write wait list data."
+        );
+        return false;
+    }
+
+    console.log("writing wait list data...");
+    console.trace();
+
+    const file = await open(await path.join(libraryPath, WAITLIST_FILE_NAME), {
+        write: true,
+        create: true,
+        truncate: true,
+    });
+    const textContents = JSON.stringify(waitList, null, 4);
     const buf = new TextEncoder().encode(textContents);
     await file.write(buf);
     await file.close();
@@ -1176,7 +1243,7 @@ export async function scan() {
     appState.progressPercent = 0;
     await fixPaths(libraryPath);
     appState.progressPercent = 100;
-    await writeData();
+    await writeConfigData();
 }
 
 function scanDirPercent(ratio: number, from: number, to: number) {
@@ -1621,7 +1688,7 @@ export async function getCoverColors(force = false) {
             }
         }
     }
-    await writeData();
+    await writeConfigData();
     appState.progressPercent = 100;
 }
 
@@ -1640,7 +1707,7 @@ export async function removeAllCoverColors() {
         entry.color = undefined;
     }
 
-    await writeData();
+    await writeConfigData();
     appState.progressPercent = 100;
 }
 
@@ -1699,6 +1766,6 @@ export async function cacheTrackDurations() {
 
     await Promise.allSettled(promises);
 
-    await writeData();
+    await writeConfigData();
     appState.progressPercent = 100;
 }

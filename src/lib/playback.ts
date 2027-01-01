@@ -6,7 +6,7 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at https://mozilla.org/MPL/2.0/.
 */
 
-import { getConfig, setDataWaitList, type LibraryEntry } from "./user_data.svelte";
+import { getConfig, getWaitList, setDataWaitList, type LibraryEntry } from "./user_data.svelte";
 
 let waitList: LibraryEntry[] = [];
 let position = -1;
@@ -30,9 +30,10 @@ export function addToWaitList(track: LibraryEntry) {
 
 export function setWaitListFromData() {
     console.log(`Setting Wait list from data... (${waitList.length} entries)`);
+    const dataWaitList = getWaitList();
     const config = getConfig();
-    waitList = [...config.waitList.currentList.map(uuid => config.library.find(e => e.uuid === uuid)).filter(v => v !== undefined)]
-    position = config.waitList.position ?? -1;
+    waitList = [...dataWaitList.currentList.map(uuid => config.library.find(e => e.uuid === uuid)).filter(v => v !== undefined)]
+    position = dataWaitList.position ?? -1;
     waitListUpdated();
     console.log(`Wait list set from data with ${waitList.length} entries.`);
 }

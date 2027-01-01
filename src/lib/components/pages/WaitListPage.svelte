@@ -7,10 +7,10 @@
     file, You can obtain one at https://mozilla.org/MPL/2.0/.
     */
 
-    import { getConfig } from "$lib/user_data.svelte";
+    import { getConfig, getWaitList } from "$lib/user_data.svelte";
     import TrackList from "../molecules/track_list/TrackList.svelte";
 
-    let waitListTracks = $derived(getConfig().waitList.currentList.map(uuid => getConfig().library.find(e => e.uuid === uuid)).filter(e => e !== undefined));
+    let waitListTracks = $derived(getWaitList().currentList.map(uuid => getConfig().library.find(e => e.uuid === uuid)).filter(e => e !== undefined));
 </script>
 
 <div class="container">
