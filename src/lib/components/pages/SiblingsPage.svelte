@@ -76,24 +76,26 @@
     <div class="header">
         <Button variant="primary" text="New group" onclick={addSiblingGroup} />
     </div>
-    {#each getConfig().siblings as group, i (i)}
-        {@const tracks = group.map(uuid => getTrackById(uuid))}
-        <div class="group">
-            <Button variant="primary" text="Add track" onclick={() => editGroup(i)} />
-            <Button variant="secondary" text="Delete group" onclick={() => deleteGroup(i)} />
-            <div class="track-list">
-                {#each tracks as track, i (i)}
-                    {#if track === null}
-                        <span class="title">???</span>
-                        <span class="artist">???</span>
-                        <span class="uuid">{group[i]}</span>
-                    {:else}
-                        {@render trackRow(track, "removable", () => {removeTrackFromGroup(track.uuid, i)})}
-                    {/if}
-                {/each}
+    <div class="groups">
+        {#each getConfig().siblings as group, i (i)}
+            {@const tracks = group.map(uuid => getTrackById(uuid))}
+            <div class="group">
+                <Button variant="primary" text="Add track" onclick={() => editGroup(i)} />
+                <Button variant="secondary" text="Delete group" onclick={() => deleteGroup(i)} />
+                <div class="track-list">
+                    {#each tracks as track, i (i)}
+                        {#if track === null}
+                            <span class="title">???</span>
+                            <span class="artist">???</span>
+                            <span class="uuid">{group[i]}</span>
+                        {:else}
+                            {@render trackRow(track, "removable", () => {removeTrackFromGroup(track.uuid, i)})}
+                        {/if}
+                    {/each}
+                </div>
             </div>
-        </div>
-    {/each}
+        {/each}
+    </div>
 </div>
 
 <Modal bind:dialog title="Add track to sibling group" stickyButtons>
@@ -120,6 +122,12 @@
         width: 100%;
         height: 100%;
         overflow-y: auto;
+    }
+
+    div.groups {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(512px, 1fr));
+        gap: 1rem;
     }
 
     div.group {
