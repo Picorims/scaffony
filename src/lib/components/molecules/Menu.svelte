@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ChartNoAxesCombined, Home, House, Icon, LibraryBig, ListMusic, ListOrdered, PanelTopDashed, ScrollText, Shapes, Tags } from "@lucide/svelte";
+    import { ChartNoAxesCombined, Copy, Home, House, Icon, LibraryBig, ListMusic, ListOrdered, PanelTopDashed, ScrollText, Shapes, Tags } from "@lucide/svelte";
     import MenuEntry from "../atoms/MenuEntry.svelte";
     import type { PageType } from "./Page.svelte";
     import { appState, navigateTo } from "$lib/app_state.svelte";
@@ -31,6 +31,7 @@
         { text: "Library", Icon: LibraryBig, page: "library" },
         { text: "Playlists", Icon: ListMusic, page: "playlists" },
         { text: "Tags", Icon: Tags, page: "tags" },
+        { text: "Siblings", Icon: Copy, page: "siblings" },
         { text: "Classify", Icon: Shapes, page: "classify" },
         { text: "Wait List", Icon: ListOrdered, page: "waitlist" },
         { text: "Stats", Icon: ChartNoAxesCombined, page: "stats" },

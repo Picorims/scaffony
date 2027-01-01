@@ -185,7 +185,11 @@ export interface IConfig {
         menuDelayS: number;
         worldDelayS: number;
         playlistBindings: Record<string, string>;
-    }
+    };
+    /**
+     * tuples of track UUIDs.
+     */
+    siblings: string[][];
 }
 
 export interface IWaitList {
@@ -321,7 +325,8 @@ const DEFAULT_CONFIG: IConfig = {
         menuDelayS: 0,
         worldDelayS: 0,
         playlistBindings: {}
-    }
+    },
+    siblings: [],
 };
 
 let config = $state<IConfig>(DEFAULT_CONFIG);
@@ -331,6 +336,7 @@ let waitList = $state<IWaitList>({
 });
 let trackTagsCache: Map<string, string[]> = new Map();
 let tagTotalMissingCountCache: Map<string, Record<string, number>> = new Map();
+let trackByUUIDCache: Map<string, LibraryEntry | null> = new Map();
 let logs: [string, string][] = [];
 
 onConsoleLog((type, message) => {
@@ -671,6 +677,51 @@ export function setDataWaitList(newWaitList: IWaitList) {
     commitWaitList();
 }
 
+export function addSiblingGroup() {
+    console.log("Adding sibling group.");
+    config.siblings.push([]);
+    commit();
+}
+
+export function deleteSiblingGroup(index: number) {
+    console.log("Deleting sibling group " + index);
+    config.siblings.splice(index, 1);
+    commit();
+}
+
+export function addTrackToSiblingGroup(index: number, uuid: string) {
+    console.log(`Adding track ${uuid} to sibling group ${index}`);
+    if (index < 0 || index > config.siblings.length - 1) {
+        throw new Error("Index out of bounds, cannot add track to sibling index " + index);
+    }
+    config.siblings[index].push(uuid);
+    commit();
+}
+
+export function removeTrackFromSiblingGroup(index: number, uuid: string) {
+    const spliceIndex = config.siblings[index].indexOf(uuid);
+    if (spliceIndex === -1) {
+        console.warn(`Sibling group ${index} does not have ${uuid}. Doing nothing.`);
+    } else {
+        console.log(`Removing ${uuid} from sibling group ${index}`);
+        config.siblings[index].splice(spliceIndex, 1);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -921,6 +972,9 @@ function addMissingFieldsToConfig(data: IConfig): IConfig {
     if (!data.mcLink) {
         data.mcLink = {playlistBindings: {}, menuDelayS: 0, worldDelayS: 0};
     }
+    if (!data.siblings) {
+        data.siblings = [];
+    }
     return data;
 }
 
@@ -1162,6 +1216,25 @@ export function getTrackTags(track: LibraryEntry) {
         return cacheValue;
     }
 }
+
+export function getTrackById(uuid: string) {
+    const currentValue = trackByUUIDCache.get(uuid);
+    if (currentValue === undefined) {
+        let newValue = null;
+        for (let i = 0; i < config.library.length; i++) {
+            if (config.library[i].uuid === uuid) {
+                newValue = config.library[i];
+                break;
+            } 
+        }
+
+        trackByUUIDCache.set(uuid, newValue);
+        return newValue;
+    } else {
+        return currentValue;
+    }
+}
+
 
 
 
