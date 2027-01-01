@@ -9,7 +9,7 @@
 
     import IconButton from "$lib/components/atoms/IconButton.svelte";
     import { getDefaultPlaylistFilter, getFilteredEntries, getFuseSearchEntries, type Filter, type LibraryEntry } from "$lib/user_data.svelte";
-    import { ArrowDownWideNarrow, CalendarDays, Disc3, Funnel, ListVideo, Shuffle, TagX, Type, UserRoundPen } from "@lucide/svelte";
+    import { ArrowDownWideNarrow, CalendarDays, CopyX, Disc3, Funnel, ListVideo, Shuffle, TagX, Type, UserRoundPen } from "@lucide/svelte";
     import Track from "./Track.svelte";
     import { setWaitList, requestPlay } from "$lib/playback";
     import Modal from "$lib/components/atoms/Modal.svelte";
@@ -35,6 +35,7 @@
     let filterDialog = $state(document.createElement("dialog"));
     let filters: Filter[] = $state([]);
     let quickSearch = $state("");
+    let filterSiblings = $state(true);
     let filteredTracks = $derived(getFilteredEntries(tracks, filters)); 
     let quickSearchFilteredTracks = $derived(getFuseSearchEntries(filteredTracks, quickSearch));
     let visibleTracks = $derived((() => {
@@ -58,7 +59,7 @@
     })());
 
     function playAll() {
-        setWaitList(visibleTracks);
+        setWaitList(visibleTracks, filterSiblings);
         requestPlay();
     }
     function playRandom() {
@@ -66,7 +67,7 @@
             .map(value => ({ value, sort: Math.random() }))
             .sort((a, b) => a.sort - b.sort)
             .map(({ value }) => value);
-        setWaitList(shuffled);
+        setWaitList(shuffled, filterSiblings);
         requestPlay();
     }
 
@@ -102,6 +103,10 @@
             <IconButton onClick={playRandom}>
                 <Shuffle />
             </IconButton>
+            <label class="icon-checkbox">
+                <CopyX />
+                <input type="checkbox" bind:checked={filterSiblings} />
+            </label>
         {/if}
         <IconButton onClick={() => filterDialog.showModal()}>
             <Funnel />
@@ -187,6 +192,15 @@
     }
     div.track-list.classify {
         grid-template-columns: 7rem 1fr 0.5fr 1.5fr 5rem;
+    }
+    label.icon-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        > :global(svg) {
+            stroke: var(--text-darker-6);
+        }
     }
     @media screen and (width <= 640px) {
         div.track-list {

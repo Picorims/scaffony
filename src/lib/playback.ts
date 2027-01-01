@@ -13,12 +13,46 @@ let position = -1;
 let requestPlayHandlers: (() => void)[] = [];
 let waitListUpdatedHandlers: (() => void)[] = [];
 
-export function setWaitList(list: LibraryEntry[]) {
-    waitList = [...list.filter(e => !e.virtual)];
+export function setWaitList(list: LibraryEntry[], filterSiblings: boolean = false) {
+    let editedList = [...list.filter(e => !e.virtual)];
+    const virrtualTracksCount = list.length - editedList.length;
+    let excludedSiblingTracks = 0;
+    
+    if (filterSiblings) {
+        const candidateGroups: string[][] = [];
+        const siblingGroups = getConfig().siblings;
+        for (let i = 0; i < siblingGroups.length; i++) {
+            candidateGroups.push([]);
+        }
+        for (const track of editedList) {
+            for (let i = 0; i < siblingGroups.length; i++) {
+                if (siblingGroups[i].includes(track.uuid)) {
+                    candidateGroups[i].push(track.uuid);
+                }
+            }
+        }
+        console.log(candidateGroups);
+        for (const group of candidateGroups) {
+            if (group.length > 1) {
+                const pick = Math.floor(Math.random() * group.length);
+                for (let i = 0; i < group.length; i++) {
+                    if (i !== pick) {
+                        const spliceIndex = editedList.findIndex(t => t.uuid === group[i]);
+                        if (spliceIndex > -1) {
+                            editedList.splice(spliceIndex, 1);
+                            excludedSiblingTracks++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    waitList = editedList;
     position = -1;
     updateDataWaitList();
     waitListUpdated();
-    console.log(`Wait list set with ${list.length} entries.`);
+    console.info(`Wait list set with ${editedList.length} entries (omitting ${virrtualTracksCount} virtual and ${excludedSiblingTracks} sibling tracks) (filter siblings: ${filterSiblings}).`);
 }
 
 export function addToWaitList(track: LibraryEntry) {
